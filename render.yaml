@@ -14,7 +14,7 @@ services:
       # Se il tuo servizio API ha un URL diverso, cambialo qui.
       - type: rewrite
         source: /api/*
-        destination: https://academy-api.onrender.com/api/*
+        destination: https://academy-api-abcd.onrender.com/api/*
       # tutte le altre rotte le gestisce il router di Angular
       - type: rewrite
         source: /*
