@@ -1,0 +1,52 @@
+<div class="auth-page">
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-4 col-md-8 col-12 auth-card">
+      <h2 class="h4 mb-4 text-center">Accedi</h2>
+
+      <form [formGroup]="loginForm" (ngSubmit)="login()">
+        <div class="mb-3">
+          <label class="form-label" for="login-email">Email</label>
+          <input
+            id="login-email"
+            class="form-control"
+            type="email"
+            autocomplete="email"
+            formControlName="email"
+            [class.is-invalid]="loginForm.controls.email.touched && loginForm.controls.email.invalid">
+          <div class="invalid-feedback">Inserisci un indirizzo email valido.</div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="login-password">Password</label>
+          <input
+            id="login-password"
+            class="form-control"
+            type="password"
+            autocomplete="current-password"
+            formControlName="password">
+        </div>
+
+        @if (errorMessage()) {
+          <div class="alert alert-danger py-2" role="alert">{{ errorMessage() }}</div>
+        }
+
+        @if (infoMessage()) {
+          <div class="alert alert-success py-2" role="status">{{ infoMessage() }}</div>
+        }
+
+        <div class="d-grid mb-3">
+          <button
+            [disabled]="loginForm.invalid || loading()"
+            type="submit"
+            class="btn btn-primary">Accedi</button>
+        </div>
+
+        <p class="text-center mb-0">
+          Non hai un account? <a routerLink="/register">Registrati</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</div>
+</div>

@@ -1,0 +1,203 @@
+<!-- filtri -->
+<div class="row g-2 align-items-end mb-3">
+  <div class="col-sm-6 col-lg-2">
+    <label class="form-label small mb-1" for="stat-periodo">Periodo</label>
+    <select id="stat-periodo" class="form-select form-select-sm"
+      [value]="modalita()" (change)="modalita.set($any($event.target).value)">
+      <option value="tutto">Tutto</option>
+      <option value="mese">Un mese</option>
+      <option value="intervallo">Intervallo di mesi</option>
+    </select>
+  </div>
+
+  @switch (modalita()) {
+    @case ('mese') {
+      <div class="col-sm-6 col-lg-2">
+        <label class="form-label small mb-1" for="stat-mese">Mese</label>
+        <input id="stat-mese" class="form-control form-control-sm" type="month"
+          [value]="mese()" (change)="mese.set($any($event.target).value)">
+      </div>
+    }
+    @case ('intervallo') {
+      <div class="col-sm-3 col-lg-2">
+        <label class="form-label small mb-1" for="stat-da">Dal mese</label>
+        <input id="stat-da" class="form-control form-control-sm" type="month"
+          [value]="da()" (change)="da.set($any($event.target).value)">
+      </div>
+      <div class="col-sm-3 col-lg-2">
+        <label class="form-label small mb-1" for="stat-a">Al mese</label>
+        <input id="stat-a" class="form-control form-control-sm" type="month"
+          [value]="a()" (change)="a.set($any($event.target).value)">
+      </div>
+    }
+  }
+
+  <div class="col-sm-6 col-lg-2">
+    <label class="form-label small mb-1" for="stat-categoria">Categoria</label>
+    <select id="stat-categoria" class="form-select form-select-sm"
+      [value]="categoria()" (change)="categoria.set($any($event.target).value)">
+      <option value="">Tutte</option>
+      @for (c of store.categorie(); track c) {
+        <option [value]="c">{{ c }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="col-sm-6 col-lg-3">
+    <label class="form-label small mb-1" for="stat-dipendente">Dipendente</label>
+    <app-dipendente-picker inputId="stat-dipendente" [small]="true" placeholder="Tutti"
+      [utenti]="store.utenti()" [(value)]="dipendenteId" />
+  </div>
+
+  @if (filtriAttivi()) {
+    <div class="col-auto">
+      <button type="button" class="btn btn-link btn-sm px-0" (click)="azzeraFiltri()">Azzera filtri</button>
+    </div>
+  }
+</div>
+
+@if (errore()) {
+  <div class="alert alert-danger" role="alert">{{ errore() }}</div>
+}
+
+@let s = statistiche();
+
+@if (!s) {
+  @if (loading()) {
+    <div class="d-flex align-items-center gap-2 text-body-secondary py-4" role="status">
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Caricamento statistiche…
+    </div>
+  }
+} @else {
+<!-- totali del periodo filtrato (mentre arrivano i dati dei nuovi filtri restano quelli precedenti, attenuati) -->
+<div class="contenuto" [class.in-aggiornamento]="loading()" [attr.aria-busy]="loading()">
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="stat-valore">{{ s.totale.numeroAssegnazioni }}</div>
+      <div class="small text-body-secondary">Corsi assegnati</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="stat-valore text-success">{{ s.totale.numeroCompletamenti }}</div>
+      <div class="small text-body-secondary">Corsi completati</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="stat-valore">{{ s.totale.percentualeCompletamento === null ? '—' : (s.totale.percentualeCompletamento | number:'1.0-2') + '%' }}</div>
+      <div class="small text-body-secondary">Percentuale di completamento</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="stat-valore" [class.text-danger]="s.totale.numeroScaduti > 0">{{ s.totale.numeroScaduti }}</div>
+      <div class="small text-body-secondary">
+        Scaduti
+        @if (!dipendenteScelto()) { · {{ s.totale.numeroDipendenti }} dipendenti coinvolti }
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- raggruppamento -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+  <ul class="nav nav-pills" role="tablist">
+    @for (r of raggruppamenti; track r.value) {
+      <li class="nav-item">
+        <button type="button" class="nav-link py-1" role="tab"
+          [class.active]="raggruppamento() === r.value" [attr.aria-selected]="raggruppamento() === r.value"
+          (click)="raggruppamento.set(r.value)">{{ r.label }}</button>
+      </li>
+    }
+  </ul>
+  <span class="small text-body-secondary">I corsi sono conteggiati nel mese in cui sono stati assegnati.</span>
+</div>
+
+<ng-template #percentuale let-valore>
+  @if (valore === null) {
+    <span class="text-body-secondary">—</span>
+  } @else {
+    <div class="d-flex align-items-center gap-2">
+      <div class="progress barra" role="progressbar" [attr.aria-valuenow]="valore" aria-valuemin="0" aria-valuemax="100"
+        [attr.aria-label]="'Completamento ' + (valore | number:'1.0-2') + '%'">
+        <div class="progress-bar bg-success" [style.width.%]="valore"></div>
+      </div>
+      <span class="perc">{{ valore | number:'1.0-2' }}%</span>
+    </div>
+  }
+</ng-template>
+
+@if (s.totale.numeroAssegnazioni === 0) {
+  <p class="text-body-secondary mt-3">
+    Nessun corso assegnato {{ filtriAttivi() ? 'con i filtri selezionati' : 'finora' }}.
+  </p>
+} @else {
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          @switch (raggruppamento()) {
+            @case ('mese') { <th scope="col">Mese</th> }
+            @case ('categoria') { <th scope="col">Categoria</th> }
+            @case ('meseCategoria') { <th scope="col">Mese</th><th scope="col">Categoria</th> }
+          }
+          <th scope="col" class="col-numero">Assegnati</th>
+          <th scope="col" class="col-numero">Completati</th>
+          <th scope="col" class="col-percentuale">Completamento</th>
+        </tr>
+      </thead>
+      <tbody>
+        @switch (raggruppamento()) {
+          @case ('mese') {
+            @for (r of s.perMese; track r.mese) {
+              <tr [class.vuota]="r.numeroAssegnazioni === 0">
+                <td><span class="mese d-inline-block">{{ primoDelMese(r.mese) | date:'MMMM yyyy' }}</span></td>
+                <td class="col-numero">{{ r.numeroAssegnazioni }}</td>
+                <td class="col-numero">{{ r.numeroCompletamenti }}</td>
+                <td><ng-container *ngTemplateOutlet="percentuale; context: { $implicit: r.percentualeCompletamento }" /></td>
+              </tr>
+            }
+          }
+          @case ('categoria') {
+            @for (r of s.perCategoria; track r.categoria) {
+              <tr>
+                <td>{{ r.categoria }}</td>
+                <td class="col-numero">{{ r.numeroAssegnazioni }}</td>
+                <td class="col-numero">{{ r.numeroCompletamenti }}</td>
+                <td><ng-container *ngTemplateOutlet="percentuale; context: { $implicit: r.percentualeCompletamento }" /></td>
+              </tr>
+            }
+          }
+          @case ('meseCategoria') {
+            @for (r of s.perMeseCategoria; track r.mese + r.categoria; let i = $index) {
+              <tr>
+                <td>
+                  <!-- il mese si ripete solo sulla prima riga del gruppo -->
+                  @if (i === 0 || s.perMeseCategoria[i - 1].mese !== r.mese) {
+                    <span class="mese d-inline-block">{{ primoDelMese(r.mese) | date:'MMMM yyyy' }}</span>
+                  }
+                </td>
+                <td>{{ r.categoria }}</td>
+                <td class="col-numero">{{ r.numeroAssegnazioni }}</td>
+                <td class="col-numero">{{ r.numeroCompletamenti }}</td>
+                <td><ng-container *ngTemplateOutlet="percentuale; context: { $implicit: r.percentualeCompletamento }" /></td>
+              </tr>
+            }
+          }
+        }
+      </tbody>
+      <tfoot>
+        <tr class="fw-semibold">
+          <th scope="row" [attr.colspan]="raggruppamento() === 'meseCategoria' ? 2 : 1">Totale</th>
+          <td class="col-numero">{{ s.totale.numeroAssegnazioni }}</td>
+          <td class="col-numero">{{ s.totale.numeroCompletamenti }}</td>
+          <td><ng-container *ngTemplateOutlet="percentuale; context: { $implicit: s.totale.percentualeCompletamento }" /></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+}
+</div>
+}

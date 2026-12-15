@@ -1,0 +1,30 @@
+<div class="dipendente-picker">
+  <input
+    type="text"
+    class="form-control"
+    [class.form-control-sm]="small()"
+    [class.is-invalid]="invalid()"
+    [id]="inputId()"
+    [placeholder]="placeholder()"
+    autocomplete="off"
+    [ngbTypeahead]="cerca"
+    [inputFormatter]="formatta"
+    [resultTemplate]="risultato"
+    [focusFirst]="true"
+    popupClass="dipendente-picker-popup"
+    [ngModel]="testo()"
+    [ngModelOptions]="{ standalone: true }"
+    (ngModelChange)="cambiaTesto($event)"
+    (focus)="apri()"
+    (click)="apri()"
+    (blur)="esci()">
+
+  @if (value() !== null) {
+    <button type="button" class="btn-close dipendente-picker-svuota" aria-label="Svuota" (click)="svuota()"></button>
+  }
+</div>
+
+<ng-template #risultato let-u="result" let-termine="term">
+  <ngb-highlight [result]="u.cognome + ' ' + u.nome" [term]="termine" />
+  <span class="small text-body-secondary ms-1">{{ u.email }}</span>
+</ng-template>

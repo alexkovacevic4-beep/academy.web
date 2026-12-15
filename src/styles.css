@@ -1,0 +1,361 @@
+/* =========================================================
+   Tema "Petrolio" – Academy aziendale
+   Personalizza Bootstrap 5.3 tramite le sue variabili CSS.
+   ========================================================= */
+
+:root {
+  /* colore di marca */
+  --brand: #0f766e;
+  --brand-hover: #0d645d;
+  --brand-active: #0b5550;
+  --brand-rgb: 15, 118, 110;
+  --brand-soft: #ccfbf1;
+  --brand-soft-text: #115e59;
+
+  /* Bootstrap: colori */
+  --bs-primary: var(--brand);
+  --bs-primary-rgb: var(--brand-rgb);
+  --bs-primary-text-emphasis: var(--brand-soft-text);
+  --bs-primary-bg-subtle: var(--brand-soft);
+  --bs-primary-border-subtle: #99e6d8;
+  --bs-link-color: var(--brand);
+  --bs-link-color-rgb: var(--brand-rgb);
+  --bs-link-hover-color: var(--brand-active);
+  --bs-link-hover-color-rgb: 11, 85, 80;
+
+  /* Bootstrap: superfici, testo, bordi */
+  --bs-body-bg: #f6f7f9;
+  --bs-body-color: #1f2937;
+  --bs-secondary-color: #6b7280;
+  --bs-border-color: #e5e7eb;
+  --bs-border-color-translucent: rgba(17, 24, 39, .08);
+
+  /* Bootstrap: tipografia e forme */
+  --bs-body-font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bs-body-font-size: .9375rem;
+  /* angoli squadrati ovunque */
+  --bs-border-radius: 0;
+  --bs-border-radius-sm: 0;
+  --bs-border-radius-lg: 0;
+  --bs-border-radius-xl: 0;
+  --bs-border-radius-xxl: 0;
+  --bs-border-radius-2xl: 0;
+  --bs-border-radius-pill: 0;
+  --bs-focus-ring-color: rgba(var(--brand-rgb), .25);
+
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, .04), 0 1px 3px rgba(16, 24, 40, .06);
+  --shadow-card-hover: 0 4px 12px rgba(16, 24, 40, .08);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: #111827;
+}
+
+/* ---------- Bottoni ---------- */
+.btn {
+  font-weight: 500;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--brand);
+  --bs-btn-border-color: var(--brand);
+  --bs-btn-hover-bg: var(--brand-hover);
+  --bs-btn-hover-border-color: var(--brand-hover);
+  --bs-btn-active-bg: var(--brand-active);
+  --bs-btn-active-border-color: var(--brand-active);
+  --bs-btn-disabled-bg: var(--brand);
+  --bs-btn-disabled-border-color: var(--brand);
+  --bs-btn-focus-shadow-rgb: var(--brand-rgb);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--brand);
+  --bs-btn-border-color: var(--brand);
+  --bs-btn-hover-bg: var(--brand);
+  --bs-btn-hover-border-color: var(--brand);
+  --bs-btn-active-bg: var(--brand-hover);
+  --bs-btn-active-border-color: var(--brand-hover);
+  --bs-btn-disabled-color: var(--brand);
+  --bs-btn-disabled-border-color: var(--brand);
+  --bs-btn-focus-shadow-rgb: var(--brand-rgb);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: #374151;
+  --bs-btn-border-color: #d1d5db;
+  --bs-btn-bg: #fff;
+  --bs-btn-hover-color: #111827;
+  --bs-btn-hover-bg: #f3f4f6;
+  --bs-btn-hover-border-color: #d1d5db;
+  --bs-btn-active-color: #111827;
+  --bs-btn-active-bg: #e5e7eb;
+  --bs-btn-active-border-color: #d1d5db;
+}
+
+.btn-link {
+  --bs-btn-color: var(--brand);
+  --bs-btn-hover-color: var(--brand-active);
+}
+
+/* ---------- Form ---------- */
+.form-control,
+.form-select {
+  border-color: #d1d5db;
+  background-color: #fff;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 .2rem rgba(var(--brand-rgb), .2);
+}
+
+.form-check-input:checked {
+  background-color: var(--brand);
+  border-color: var(--brand);
+}
+
+.form-label {
+  font-weight: 500;
+  font-size: .875rem;
+  color: #374151;
+}
+
+/* ---------- Card, liste, tabelle, modali ---------- */
+.card {
+  --bs-card-border-color: #e9ebef;
+  --bs-card-border-radius: 0;
+  --bs-card-inner-border-radius: 0;
+  --bs-card-cap-bg: #fff;
+  box-shadow: var(--shadow-card);
+}
+
+a.card {
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+
+a.card:hover,
+a.card:focus-visible {
+  transform: translateY(-1px);
+}
+
+.list-group {
+  --bs-list-group-bg: #fff;
+  --bs-list-group-border-color: #eceef2;
+  --bs-list-group-active-bg: var(--brand);
+  --bs-list-group-active-border-color: var(--brand);
+  --bs-list-group-action-hover-bg: #f9fafb;
+  box-shadow: var(--shadow-card);
+  border-radius: 0;
+}
+
+.table {
+  --bs-table-bg: #fff;
+  --bs-table-hover-bg: #f9fafb;
+  --bs-table-border-color: #eceef2;
+}
+
+.table > thead th {
+  font-size: .75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #6b7280;
+  background: #f9fafb;
+}
+
+.modal {
+  --bs-modal-border-radius: 0;
+  --bs-modal-inner-border-radius: 0;
+  --bs-modal-border-color: transparent;
+  --bs-modal-header-border-color: #eceef2;
+  --bs-modal-footer-border-color: #eceef2;
+}
+
+.dropdown-menu {
+  --bs-dropdown-border-color: #e5e7eb;
+  --bs-dropdown-link-active-bg: var(--brand);
+  box-shadow: 0 8px 24px rgba(16, 24, 40, .12);
+}
+
+/* ---------- Navigazione a schede/pillole ---------- */
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--brand);
+}
+
+.nav-tabs {
+  --bs-nav-tabs-border-color: #e5e7eb;
+  --bs-nav-tabs-link-active-bg: transparent;
+  --bs-nav-tabs-link-active-border-color: transparent transparent var(--brand);
+  --bs-nav-link-color: #6b7280;
+  --bs-nav-link-hover-color: #111827;
+}
+
+.nav-tabs .nav-link {
+  border-width: 0 0 2px;
+  font-weight: 500;
+}
+
+.nav-tabs .nav-link.active {
+  color: var(--brand);
+}
+
+/* ---------- Progress ---------- */
+.progress {
+  --bs-progress-height: .5rem;
+  --bs-progress-bg: #eceef2;
+  --bs-progress-bar-bg: var(--brand);
+  border-radius: 0;
+}
+
+/* ---------- Badge in stile "soft" ----------
+   Sfondo chiaro e testo scuro dello stesso colore.
+   "In corso" (info) è azzurro, così resta distinguibile
+   sia dal petrolio di marca sia dal verde di "Completato". */
+.badge {
+  font-weight: 500;
+  padding: .35em .7em;
+  border-radius: 0;
+}
+
+.badge.text-bg-success   { background-color: #dcfce7 !important; color: #166534 !important; }
+.badge.text-bg-danger    { background-color: #fee2e2 !important; color: #991b1b !important; }
+.badge.text-bg-info      { background-color: #e0f2fe !important; color: #075985 !important; }
+.badge.text-bg-warning   { background-color: #fef3c7 !important; color: #92400e !important; }
+.badge.text-bg-secondary { background-color: #f1f5f9 !important; color: #475569 !important; }
+.badge.text-bg-primary   { background-color: var(--brand-soft) !important; color: var(--brand-soft-text) !important; }
+.badge.text-bg-light     { background-color: #fff !important; color: #6b7280 !important; }
+
+/* ---------- Alert ---------- */
+.alert {
+  border-left-width: 4px;
+}
+
+/* ---------- Navbar ---------- */
+.app-navbar {
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  padding-top: 0;
+  padding-bottom: 0;
+  min-height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  --bs-navbar-color: #6b7280;
+  --bs-navbar-hover-color: #111827;
+  --bs-navbar-active-color: var(--brand);
+  --bs-navbar-brand-color: #111827;
+  --bs-navbar-brand-hover-color: #111827;
+}
+
+.app-navbar > .container-fluid {
+  align-self: stretch;
+  align-items: stretch;
+}
+
+.app-navbar .navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin-right: 2rem;
+}
+
+.app-navbar .brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 0;
+  background: var(--brand);
+  color: #fff;
+  font-size: .875rem;
+  font-weight: 700;
+}
+
+.app-navbar .navbar-collapse,
+.app-navbar .navbar-collapse > .navbar-nav,
+.app-navbar .navbar-collapse > .d-flex,
+.app-navbar .navbar-collapse > .d-flex > .navbar-nav {
+  align-self: stretch;
+  align-items: stretch;
+}
+
+/* voce di menu: sottolineatura in basso invece dello sfondo */
+.app-navbar .navbar-nav > .nav-item > .nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  font-weight: 500;
+  padding: 0 .9rem;
+}
+
+.app-navbar .navbar-nav > .nav-item > .nav-link::after {
+  content: "";
+  position: absolute;
+  left: .9rem;
+  right: .9rem;
+  bottom: -1px;
+  height: 3px;
+  background: transparent;
+  transition: background-color .15s;
+}
+
+.app-navbar .navbar-nav > .nav-item > .nav-link:hover::after {
+  background: #d1d5db;
+}
+
+.app-navbar .navbar-nav > .nav-item > .nav-link.active {
+  color: var(--brand);
+}
+
+.app-navbar .navbar-nav > .nav-item > .nav-link.active::after {
+  background: var(--brand);
+}
+
+/* il menu utente non ha la sottolineatura */
+.app-navbar [ngbdropdown] > .nav-link::after,
+.app-navbar .dropdown-toggle::after {
+  position: static;
+  height: auto;
+  background: none;
+}
+
+.app-navbar app-user-menu {
+  display: flex;
+  align-items: center;
+}
+
+/* ---------- Login / registrazione ---------- */
+.auth-page {
+  min-height: calc(100vh - 60px);
+  display: flex;
+  align-items: center;
+  padding: 3rem 0;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(var(--brand-rgb), .10), transparent 45%),
+    radial-gradient(circle at 90% 100%, rgba(var(--brand-rgb), .07), transparent 40%);
+}
+
+.auth-page > .container {
+  width: 100%;
+}
+
+.auth-card {
+  background: #fff;
+  border: 1px solid #e9ebef;
+  border-radius: 0;
+  padding: 2rem;
+  box-shadow: 0 10px 30px rgba(16, 24, 40, .08);
+}

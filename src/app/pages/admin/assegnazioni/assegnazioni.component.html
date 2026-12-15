@@ -1,0 +1,223 @@
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+  <div class="row g-2 flex-grow-1">
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label small mb-1" for="ass-dipendente">Dipendente</label>
+      <app-dipendente-picker inputId="ass-dipendente" [small]="true" placeholder="Tutti i dipendenti"
+        [utenti]="store.utenti()" [(value)]="filtroDipendente" />
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label small mb-1" for="ass-corso">Corso</label>
+      <select id="ass-corso" class="form-select form-select-sm"
+        [value]="filtroCorso() ?? ''" (change)="filtroCorso.set(numeroONull($any($event.target).value))">
+        <option value="">Tutti i corsi</option>
+        @for (c of store.corsi(); track c.id) {
+          <option [value]="c.id">{{ c.titolo }}{{ c.attivo ? '' : ' (disattivato)' }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label small mb-1" for="ass-categoria">Categoria</label>
+      <select id="ass-categoria" class="form-select form-select-sm"
+        [value]="filtroCategoria()" (change)="filtroCategoria.set($any($event.target).value)">
+        <option value="">Tutte le categorie</option>
+        @for (c of store.categorie(); track c) {
+          <option [value]="c">{{ c }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label small mb-1" for="ass-stato">Stato</label>
+      <select id="ass-stato" class="form-select form-select-sm"
+        (change)="filtroStato.set($any($event.target).value)">
+        <!-- [selected] sulle opzioni: un [value] sulla select arriverebbe prima che le opzioni esistano -->
+        <option value="" [selected]="!filtroStato()">Tutti gli stati</option>
+        @for (s of stati; track s.value) {
+          <option [value]="s.value" [selected]="filtroStato() === s.value">{{ s.label }}</option>
+        }
+      </select>
+    </div>
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" [disabled]="store.corsiAttivi().length === 0"
+    [title]="store.corsiAttivi().length === 0 ? 'Non ci sono corsi attivi da assegnare' : ''"
+    (click)="nuova()">+ Assegna corso</button>
+</div>
+
+<div class="d-flex flex-wrap align-items-center gap-3 small mb-3">
+  <span>{{ assegnazioniFiltrate().length }} assegnazioni</span>
+  @for (s of stati; track s.value) {
+    <span><span class="badge" [class]="classeStato(s.value)">{{ riepilogo()[s.value] }}</span> {{ s.label }}</span>
+  }
+  @if (filtriAttivi()) {
+    <button type="button" class="btn btn-link btn-sm p-0" (click)="azzeraFiltri()">Azzera filtri</button>
+  }
+</div>
+
+@if (erroreAzione()) {
+  <div class="alert alert-danger alert-dismissible py-2" role="alert">
+    {{ erroreAzione() }}
+    <button type="button" class="btn-close py-2" aria-label="Chiudi" (click)="erroreAzione.set(null)"></button>
+  </div>
+}
+
+@if (store.assegnazioni().length === 0 && !store.loading()) {
+  <p class="text-body-secondary">Non ci sono ancora assegnazioni.</p>
+} @else if (assegnazioniFiltrate().length === 0) {
+  <p class="text-body-secondary">Nessuna assegnazione corrisponde ai filtri.</p>
+} @else {
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th scope="col">Dipendente</th>
+          <th scope="col">Corso</th>
+          <th scope="col">Assegnato il</th>
+          <th scope="col">Scadenza</th>
+          <th scope="col">Stato</th>
+          <th scope="col">Completato il</th>
+          <th scope="col" class="col-azioni"><span class="visually-hidden">Azioni</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of assegnazioniFiltrate(); track a.id) {
+          <tr>
+            <td>
+              <div>{{ a.dipendenteCognome }} {{ a.dipendenteNome }}</div>
+              <div class="small text-body-secondary">{{ a.dipendenteEmail }}</div>
+            </td>
+            <td>
+              <div>
+                {{ a.corsoTitolo }}
+                @if (!a.corsoAttivo) {
+                  <span class="badge text-bg-light border">disattivato</span>
+                }
+              </div>
+              <div class="small text-body-secondary">{{ a.categoria }}{{ a.obbligatorio ? ' · obbligatorio' : '' }}</div>
+            </td>
+            <td>{{ a.dataAssegnazione | date:'dd/MM/yyyy' }}</td>
+            <td [class.text-danger]="a.stato === 'Scaduto'">
+              {{ a.dataScadenza ? (a.dataScadenza | date:'dd/MM/yyyy') : '—' }}
+            </td>
+            <td>
+              <span class="badge" [class]="classeStato(a.stato)">{{ etichettaStato(a.stato) }}</span>
+            </td>
+            <td>{{ a.dataCompletamento ? (a.dataCompletamento | date:'dd/MM/yyyy') : '—' }}</td>
+            <td class="col-azioni text-end">
+              <!-- un'assegnazione annullata resta solo nello storico; una completata non si annulla -->
+              @if (a.stato !== 'Annullato') {
+                <div class="btn-group btn-group-sm">
+                  <button type="button" class="btn btn-outline-primary" [disabled]="azioneSu() === a.id" (click)="modifica(a)">Modifica</button>
+                  @if (a.stato !== 'Completato') {
+                    <button type="button" class="btn btn-outline-danger" [disabled]="azioneSu() === a.id" (click)="annulla(a)">Annulla</button>
+                  }
+                </div>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<!-- nuova assegnazione -->
+<ng-template #formNuova let-modal>
+  <form [formGroup]="nuovaForm" (ngSubmit)="salvaNuova()" novalidate>
+    <div class="modal-header">
+      <h2 class="modal-title h5">Assegna un corso</h2>
+      <button type="button" class="btn-close" aria-label="Chiudi" [disabled]="salvataggio()" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body">
+      <div class="mb-3">
+        <label class="form-label" for="nuova-corso">Corso</label>
+        <select id="nuova-corso" class="form-select" formControlName="corsoId"
+          [class.is-invalid]="tentatoInvio() && nuovaForm.controls.corsoId.invalid">
+          <option [ngValue]="null" disabled>Scegli un corso attivo</option>
+          @for (c of store.corsiAttivi(); track c.id) {
+            <option [ngValue]="c.id">{{ c.titolo }} ({{ c.categoria }})</option>
+          }
+        </select>
+        <div class="invalid-feedback">Scegli il corso.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="nuova-dipendente">Dipendente</label>
+        <app-dipendente-picker inputId="nuova-dipendente" placeholder="Scrivi nome, cognome o email"
+          [utenti]="store.utenti()"
+          [value]="nuovaForm.controls.dipendenteId.value"
+          (valueChange)="nuovaForm.controls.dipendenteId.setValue($event)"
+          [invalid]="dipendenteNonValido()" />
+        <div class="invalid-feedback" [class.d-block]="dipendenteNonValido()">
+          {{ giaAssegnato() ? 'Questo dipendente ha già il corso assegnato e non ancora completato.' : 'Scegli il dipendente.' }}
+        </div>
+      </div>
+      <div class="mb-2">
+        <label class="form-label" for="nuova-scadenza">Scadenza <span class="text-body-secondary small">(facoltativa)</span></label>
+        <input id="nuova-scadenza" class="form-control" type="date" [min]="oggi" formControlName="dataScadenza"
+          [class.is-invalid]="scadenzaNuovaNonValida()">
+        <div class="invalid-feedback">La scadenza non può essere nel passato.</div>
+      </div>
+      @if (erroreForm()) {
+        <div class="alert alert-danger py-2 mt-3 mb-0" role="alert">{{ erroreForm() }}</div>
+      }
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline-secondary" [disabled]="salvataggio()" (click)="modal.dismiss()">Annulla</button>
+      <button type="submit" class="btn btn-primary" [disabled]="salvataggio()">{{ salvataggio() ? 'Salvataggio…' : 'Assegna' }}</button>
+    </div>
+  </form>
+</ng-template>
+
+<!-- modifica assegnazione -->
+<ng-template #formModifica let-modal>
+  @if (inModifica(); as a) {
+    <form [formGroup]="modificaForm" (ngSubmit)="salvaModifica()" novalidate>
+      <div class="modal-header">
+        <h2 class="modal-title h5">Modifica assegnazione</h2>
+        <button type="button" class="btn-close" aria-label="Chiudi" [disabled]="salvataggio()" (click)="modal.dismiss()"></button>
+      </div>
+      <div class="modal-body">
+        <dl class="row small">
+          <dt class="col-4">Corso</dt>
+          <dd class="col-8">{{ a.corsoTitolo }}</dd>
+          <dt class="col-4">Dipendente</dt>
+          <dd class="col-8">{{ a.dipendenteNome }} {{ a.dipendenteCognome }}</dd>
+          <dt class="col-4">Assegnato il</dt>
+          <dd class="col-8">{{ a.dataAssegnazione | date:'dd/MM/yyyy' }}</dd>
+          @if (a.dataCompletamento) {
+            <dt class="col-4">Completato il</dt>
+            <dd class="col-8">{{ a.dataCompletamento | date:'dd/MM/yyyy' }}</dd>
+          }
+        </dl>
+
+        @if (a.stato === 'Scaduto') {
+          <div class="alert alert-warning py-2 small">
+            L'assegnazione risulta scaduta. Per riaprirla sposta la scadenza in avanti; per chiuderla segnala come completata.
+          </div>
+        }
+
+        <div class="mb-3">
+          <label class="form-label" for="mod-scadenza">Scadenza</label>
+          <input id="mod-scadenza" class="form-control" type="date" [min]="a.dataAssegnazione" formControlName="dataScadenza"
+            [class.is-invalid]="scadenzaModificaNonValida()">
+          <div class="form-text">Lascia vuoto per nessuna scadenza.</div>
+          <div class="invalid-feedback">La scadenza non può essere precedente alla data di assegnazione.</div>
+        </div>
+        <div class="mb-2">
+          <label class="form-label" for="mod-stato">Stato</label>
+          <select id="mod-stato" class="form-select" formControlName="stato">
+            @for (s of statiModificabili; track s.value) {
+              <option [ngValue]="s.value">{{ s.label }}</option>
+            }
+          </select>
+          <div class="form-text">"Scaduto" viene impostato automaticamente quando passa la scadenza.</div>
+        </div>
+        @if (erroreForm()) {
+          <div class="alert alert-danger py-2 mt-3 mb-0" role="alert">{{ erroreForm() }}</div>
+        }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" [disabled]="salvataggio()" (click)="modal.dismiss()">Annulla</button>
+        <button type="submit" class="btn btn-primary" [disabled]="salvataggio()">{{ salvataggio() ? 'Salvataggio…' : 'Salva' }}</button>
+      </div>
+    </form>
+  }
+</ng-template>

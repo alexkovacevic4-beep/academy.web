@@ -1,0 +1,21 @@
+# Blueprint Render per il frontend Angular dell'Academy aziendale (sito statico gratuito).
+# Render -> New -> Blueprint -> scegli questo repository.
+services:
+  - type: web
+    name: academy-web
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist/angular-template/browser
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+    routes:
+      # le chiamate /api/... vanno al backend su Render (stesso dominio per il browser: niente CORS).
+      # Se il tuo servizio API ha un URL diverso, cambialo qui.
+      - type: rewrite
+        source: /api/*
+        destination: https://academy-api.onrender.com/api/*
+      # tutte le altre rotte le gestisce il router di Angular
+      - type: rewrite
+        source: /*
+        destination: /index.html

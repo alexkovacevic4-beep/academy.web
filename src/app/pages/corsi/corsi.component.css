@@ -1,0 +1,17 @@
+.min-w-0 {
+  min-width: 0;
+}
+
+.corso-item.active-corso {
+  background-color: var(--bs-primary-bg-subtle);
+  border-left: 3px solid var(--bs-primary);
+}
+
+.dettaglio-corso {
+  position: sticky;
+  top: 1rem;
+}
+
+.dettaglio-descrizione {
+  white-space: pre-line;
+}

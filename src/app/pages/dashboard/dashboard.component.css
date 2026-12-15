@@ -1,0 +1,37 @@
+.min-w-0 {
+  min-width: 0;
+}
+
+.azione,
+.stat {
+  color: inherit;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.azione:hover,
+.azione:focus-visible,
+.stat:hover,
+.stat:focus-visible {
+  border-color: var(--bs-primary);
+  box-shadow: 0 .125rem .5rem rgba(0, 0, 0, .08);
+}
+
+.azione-admin {
+  background-color: #f0fdfa;
+  border-color: #c7ebe5;
+}
+
+.azione-tag {
+  font-size: .6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--bs-primary);
+  margin-bottom: .25rem;
+}
+
+.stat-valore {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}

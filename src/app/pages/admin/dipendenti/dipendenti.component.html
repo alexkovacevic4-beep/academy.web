@@ -1,0 +1,108 @@
+<!-- filtri -->
+<div class="row g-2 align-items-end mb-3">
+  <div class="col-sm-6 col-lg-4">
+    <label class="form-label small mb-1" for="dip-ricerca">Cerca</label>
+    <input id="dip-ricerca" class="form-control form-control-sm" type="search" placeholder="Nome, cognome o email"
+      [value]="ricerca()" (input)="ricerca.set($any($event.target).value)">
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <label class="form-label small mb-1" for="dip-ruolo">Ruolo</label>
+    <select id="dip-ruolo" class="form-select form-select-sm"
+      [value]="ruolo()" (change)="ruolo.set($any($event.target).value)">
+      <option value="Utente">Dipendenti</option>
+      <option value="Admin">Referenti academy</option>
+      <option value="">Tutti</option>
+    </select>
+  </div>
+  <div class="col-auto">
+    <div class="form-check mb-1">
+      <input id="dip-scaduti" class="form-check-input" type="checkbox"
+        [checked]="soloScaduti()" (change)="soloScaduti.set($any($event.target).checked)">
+      <label class="form-check-label small" for="dip-scaduti">Solo con corsi scaduti</label>
+    </div>
+  </div>
+  @if (filtriAttivi()) {
+    <div class="col-auto">
+      <button type="button" class="btn btn-link btn-sm px-0" (click)="azzeraFiltri()">Azzera filtri</button>
+    </div>
+  }
+</div>
+
+@let elenco = righeFiltrate();
+
+<p class="small text-body-secondary mb-2" aria-live="polite">
+  {{ elenco.length }} {{ elenco.length === 1 ? 'persona' : 'persone' }}
+  @if (filtriAttivi()) { su {{ righe().length }} utenti }
+</p>
+
+@if (elenco.length === 0) {
+  <p class="text-body-secondary mt-3">
+    {{ store.utenti().length === 0 ? 'Nessun utente registrato.' : 'Nessuna persona corrisponde ai filtri selezionati.' }}
+  </p>
+} @else {
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th scope="col">Dipendente</th>
+          <th scope="col" class="col-numero">Assegnati</th>
+          <th scope="col" class="col-numero">Completati</th>
+          <th scope="col" class="col-numero d-none d-xl-table-cell">Da completare</th>
+          <th scope="col" class="col-numero">Scaduti</th>
+          <th scope="col" class="col-percentuale">Completamento</th>
+          <th scope="col" class="text-end"><span class="visually-hidden">Azioni</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of elenco; track r.utente.id) {
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <span class="avatar" aria-hidden="true">{{ iniziali(r.utente) }}</span>
+                <div class="text-truncate">
+                  <div class="fw-semibold">
+                    {{ r.utente.nome }} {{ r.utente.cognome }}
+                    @if (r.utente.ruolo === 'Admin') {
+                      <span class="badge text-bg-primary ms-1">Referente</span>
+                    }
+                  </div>
+                  <div class="small text-body-secondary text-truncate">{{ r.utente.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td class="col-numero">{{ r.assegnati }}</td>
+            <td class="col-numero">{{ r.completati }}</td>
+            <td class="col-numero d-none d-xl-table-cell">{{ r.daCompletare }}</td>
+            <td class="col-numero" [class.text-danger]="r.scaduti > 0" [class.fw-semibold]="r.scaduti > 0">{{ r.scaduti }}</td>
+            <td>
+              @if (r.percentuale === null) {
+                <span class="text-body-secondary">—</span>
+              } @else {
+                <div class="d-flex align-items-center gap-2">
+                  <div class="progress barra" role="progressbar" [attr.aria-valuenow]="r.percentuale"
+                    aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Completamento ' + r.percentuale + '%'">
+                    <div class="progress-bar bg-success" [style.width.%]="r.percentuale"></div>
+                  </div>
+                  <span class="perc">{{ r.percentuale }}%</span>
+                </div>
+              }
+            </td>
+            <td class="col-azioni text-end">
+              <div class="btn-group btn-group-sm">
+                <a class="btn btn-outline-secondary" routerLink="/admin"
+                  [queryParams]="{ sezione: 'assegnazioni', dipendente: r.utente.id }"
+                  [attr.aria-label]="'Assegnazioni di ' + r.utente.nome + ' ' + r.utente.cognome">Assegnazioni</a>
+                <a class="btn btn-outline-secondary" routerLink="/admin"
+                  [queryParams]="{ sezione: 'statistiche', dipendente: r.utente.id }"
+                  [attr.aria-label]="'Statistiche di ' + r.utente.nome + ' ' + r.utente.cognome">Statistiche</a>
+                <a class="btn btn-outline-primary" routerLink="/admin"
+                  [queryParams]="{ sezione: 'assegnazioni', dipendente: r.utente.id, nuova: 1 }"
+                  [attr.aria-label]="'Assegna un corso a ' + r.utente.nome + ' ' + r.utente.cognome">Assegna<span class="d-none d-xl-inline"> corso</span></a>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

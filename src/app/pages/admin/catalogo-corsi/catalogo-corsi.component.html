@@ -1,0 +1,205 @@
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+  <div class="row g-2 flex-grow-1">
+    <div class="col-md-5">
+      <label class="form-label small mb-1" for="cat-cerca">Cerca</label>
+      <input id="cat-cerca" class="form-control form-control-sm" type="search" placeholder="Titolo o descrizione"
+        [value]="cerca()" (input)="cerca.set($any($event.target).value)">
+    </div>
+    <div class="col-sm-6 col-md-4">
+      <label class="form-label small mb-1" for="cat-categoria">Categoria</label>
+      <select id="cat-categoria" class="form-select form-select-sm"
+        [value]="filtroCategoria()" (change)="filtroCategoria.set($any($event.target).value)">
+        <option value="">Tutte le categorie</option>
+        @for (c of store.categorie(); track c) {
+          <option [value]="c">{{ c }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-sm-6 col-md-3">
+      <label class="form-label small mb-1" for="cat-attivo">Stato</label>
+      <select id="cat-attivo" class="form-select form-select-sm"
+        [value]="filtroAttivo()" (change)="filtroAttivo.set($any($event.target).value)">
+        <option value="">Tutti</option>
+        <option value="attivi">Attivi</option>
+        <option value="disattivati">Disattivati</option>
+      </select>
+    </div>
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" (click)="nuovo()">+ Nuovo corso</button>
+</div>
+
+@if (erroreAzione()) {
+  <div class="alert alert-danger alert-dismissible py-2" role="alert">
+    {{ erroreAzione() }}
+    <button type="button" class="btn-close py-2" aria-label="Chiudi" (click)="erroreAzione.set(null)"></button>
+  </div>
+}
+
+@if (store.corsi().length === 0 && !store.loading()) {
+  <p class="text-body-secondary">Il catalogo è vuoto. Crea il primo corso con "Nuovo corso".</p>
+} @else if (corsiFiltrati().length === 0) {
+  <p class="text-body-secondary">Nessun corso corrisponde ai filtri.</p>
+} @else {
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th scope="col">Corso</th>
+          <th scope="col">Categoria</th>
+          <th scope="col" class="text-end">Durata</th>
+          <th scope="col" class="text-end">Assegnazioni</th>
+          <th scope="col">Stato</th>
+          <th scope="col" class="col-azioni"><span class="visually-hidden">Azioni</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (corso of corsiFiltrati(); track corso.id) {
+          <tr [class.text-body-secondary]="!corso.attivo">
+            <td>
+              <div class="fw-semibold">{{ corso.titolo }}</div>
+              @if (corso.descrizione) {
+                <!-- testo lungo: mostro le prime righe, il testo completo è nel tooltip e in "Modifica" -->
+                <div class="small text-body-secondary descrizione" [title]="corso.descrizione">{{ corso.descrizione }}</div>
+              }
+              @if (corso.obbligatorio) {
+                <span class="badge text-bg-warning">Obbligatorio</span>
+              }
+            </td>
+            <td>{{ corso.categoria }}</td>
+            <td class="text-end">{{ corso.durataOre | number:'1.0-1' }} h</td>
+            <td class="text-end">{{ numAssegnazioni(corso) }}</td>
+            <td>
+              <span class="badge" [class]="corso.attivo ? 'text-bg-success' : 'text-bg-secondary'">
+                {{ corso.attivo ? 'Attivo' : 'Disattivato' }}
+              </span>
+            </td>
+            <td class="col-azioni text-end">
+              <div class="btn-group btn-group-sm">
+                <button type="button" class="btn btn-outline-primary" [disabled]="azioneSu() === corso.id"
+                  (click)="modifica(corso)">Modifica</button>
+                @if (corso.attivo) {
+                  <button type="button" class="btn btn-outline-secondary" [disabled]="azioneSu() === corso.id"
+                    (click)="disattiva(corso)">Disattiva</button>
+                } @else {
+                  <button type="button" class="btn btn-outline-success" [disabled]="azioneSu() === corso.id"
+                    (click)="riattiva(corso)">Riattiva</button>
+                }
+                <!-- un corso con assegnazioni non si elimina: si disattiva -->
+                <button type="button" class="btn btn-outline-danger"
+                  [disabled]="azioneSu() === corso.id || numAssegnazioni(corso) > 0"
+                  [title]="numAssegnazioni(corso) > 0 ? 'Il corso ha delle assegnazioni: puoi solo disattivarlo' : 'Elimina il corso'"
+                  (click)="elimina(corso)">Elimina</button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<!-- finestra crea / modifica corso -->
+<ng-template #formCorso let-modal>
+  <form [formGroup]="form" (ngSubmit)="salva()" novalidate>
+    <div class="modal-header">
+      <h2 class="modal-title h5">{{ inModifica() ? 'Modifica corso' : 'Nuovo corso' }}</h2>
+      <button type="button" class="btn-close" aria-label="Chiudi" [disabled]="salvataggio()" (click)="modal.dismiss()"></button>
+    </div>
+
+    <div class="modal-body">
+      <div class="mb-3">
+        <label class="form-label" for="corso-titolo">Titolo</label>
+        <input id="corso-titolo" class="form-control" formControlName="titolo" [class.is-invalid]="isInvalid('titolo')">
+        <div class="invalid-feedback">Inserisci un titolo (max 200 caratteri).</div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="corso-descrizione">Descrizione <span class="text-body-secondary small">(facoltativa)</span></label>
+        <textarea id="corso-descrizione" class="form-control" rows="3" formControlName="descrizione"></textarea>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="corso-categoria">Categoria</label>
+          <input id="corso-categoria" class="form-control" formControlName="categoria" list="categorie-esistenti"
+            [class.is-invalid]="isInvalid('categoria')">
+          <datalist id="categorie-esistenti">
+            @for (c of store.categorie(); track c) {
+              <option [value]="c"></option>
+            }
+          </datalist>
+          <div class="invalid-feedback">Inserisci una categoria (max 100 caratteri).</div>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="corso-durata">Durata (ore)</label>
+          <input id="corso-durata" class="form-control" type="number" min="0.5" step="0.5" formControlName="durataOre"
+            [class.is-invalid]="isInvalid('durataOre')">
+          <div class="invalid-feedback">Indica una durata da 0,5 a 9999 ore, con al massimo un decimale.</div>
+        </div>
+      </div>
+
+      <div class="form-check mb-2">
+        <input id="corso-obbligatorio" class="form-check-input" type="checkbox" formControlName="obbligatorio">
+        <label class="form-check-label" for="corso-obbligatorio">Corso obbligatorio</label>
+      </div>
+      @if (inModifica()) {
+        <div class="form-check mb-3">
+          <input id="corso-attivo" class="form-check-input" type="checkbox" formControlName="attivo">
+          <label class="form-check-label" for="corso-attivo">Attivo (visibile ai dipendenti e assegnabile)</label>
+        </div>
+      }
+
+      @if (!inModifica()) {
+        <hr>
+        <h3 class="h6">Assegna subito a <span class="text-body-secondary small fw-normal">(facoltativo)</span></h3>
+        <p class="small text-body-secondary">Puoi anche creare il corso senza assegnarlo e farlo in seguito dalla sezione Assegnazioni.</p>
+
+        <div class="row g-2 mb-2">
+          <div class="col">
+            <input class="form-control form-control-sm" type="search" placeholder="Cerca dipendente"
+              aria-label="Cerca dipendente"
+              [value]="cercaDipendente()" (input)="cercaDipendente.set($any($event.target).value)">
+          </div>
+          <div class="col-auto">
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="selezionaTuttiFiltrati()">Seleziona tutti</button>
+          </div>
+        </div>
+
+        <div class="elenco-dipendenti border rounded p-2 mb-1">
+          @for (u of dipendentiFiltrati(); track u.id) {
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" [id]="'dip-' + u.id"
+                [checked]="dipendentiSelezionati().has(u.id)" (change)="toggleDipendente(u.id)">
+              <label class="form-check-label" [for]="'dip-' + u.id">
+                {{ u.cognome }} {{ u.nome }} <span class="text-body-secondary small">{{ u.email }}</span>
+              </label>
+            </div>
+          } @empty {
+            <p class="small text-body-secondary mb-0">Nessun dipendente trovato.</p>
+          }
+        </div>
+        <div class="small mb-3">{{ dipendentiSelezionati().size }} selezionati</div>
+
+        @if (dipendentiSelezionati().size > 0) {
+        <div class="mb-2">
+          <label class="form-label" for="corso-scadenza">Scadenza <span class="text-body-secondary small">(facoltativa)</span></label>
+          <input id="corso-scadenza" class="form-control" type="date" [min]="oggi" formControlName="dataScadenza"
+            [class.is-invalid]="scadenzaNelPassato()">
+          <div class="invalid-feedback">La scadenza non può essere nel passato.</div>
+        </div>
+        }
+      }
+
+      @if (erroreForm()) {
+        <div class="alert alert-danger py-2 mt-3 mb-0" role="alert">{{ erroreForm() }}</div>
+      }
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline-secondary" [disabled]="salvataggio()" (click)="modal.dismiss()">Annulla</button>
+      <button type="submit" class="btn btn-primary" [disabled]="salvataggio()">
+        {{ salvataggio() ? 'Salvataggio…' : (inModifica() ? 'Salva modifiche' : 'Crea corso') }}
+      </button>
+    </div>
+  </form>
+</ng-template>

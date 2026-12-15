@@ -1,0 +1,53 @@
+<div class="container my-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">Area referente academy</h1>
+    <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="store.loading()" (click)="store.load()">
+      {{ store.loading() ? 'Caricamento…' : 'Aggiorna' }}
+    </button>
+  </div>
+
+  <ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button type="button" class="nav-link" role="tab" [class.active]="sezione() === 'catalogo'"
+        [attr.aria-selected]="sezione() === 'catalogo'" (click)="apri('catalogo')">
+        Catalogo corsi <span class="badge rounded-pill text-bg-secondary">{{ store.corsi().length }}</span>
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button type="button" class="nav-link" role="tab" [class.active]="sezione() === 'assegnazioni'"
+        [attr.aria-selected]="sezione() === 'assegnazioni'" (click)="apri('assegnazioni')">
+        Assegnazioni <span class="badge rounded-pill text-bg-secondary">{{ store.assegnazioni().length }}</span>
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button type="button" class="nav-link" role="tab" [class.active]="sezione() === 'dipendenti'"
+        [attr.aria-selected]="sezione() === 'dipendenti'" (click)="apri('dipendenti')">
+        Dipendenti <span class="badge rounded-pill text-bg-secondary">{{ store.dipendenti().length }}</span>
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button type="button" class="nav-link" role="tab" [class.active]="sezione() === 'statistiche'"
+        [attr.aria-selected]="sezione() === 'statistiche'" (click)="apri('statistiche')">
+        Riepilogo e statistiche
+      </button>
+    </li>
+  </ul>
+
+  @if (store.errore()) {
+    <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+      {{ store.errore() }}
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="store.load()">Riprova</button>
+    </div>
+  }
+
+  @if (store.loading() && store.corsi().length === 0) {
+    <p class="text-body-secondary">Caricamento…</p>
+  } @else {
+    @switch (sezione()) {
+      @case ('catalogo') { <app-catalogo-corsi /> }
+      @case ('assegnazioni') { <app-assegnazioni /> }
+      @case ('dipendenti') { <app-dipendenti /> }
+      @case ('statistiche') { <app-statistiche /> }
+    }
+  }
+</div>

@@ -1,0 +1,49 @@
+.avatar {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0;
+  background-color: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+.col-numero {
+  text-align: end;
+  white-space: nowrap;
+  width: 5.5rem;
+}
+
+.col-percentuale {
+  width: 11rem;
+}
+
+.col-azioni {
+  white-space: nowrap;
+}
+
+.barra {
+  height: .5rem;
+  flex: 1 1 auto;
+}
+
+.perc {
+  width: 3rem;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* su schermi stretti resta solo la percentuale, così i pulsanti stanno nella riga */
+@media (max-width: 1199.98px) {
+  .barra {
+    display: none;
+  }
+
+  .col-percentuale {
+    width: auto;
+  }
+}

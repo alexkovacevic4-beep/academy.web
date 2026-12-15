@@ -1,0 +1,45 @@
+<nav class="navbar navbar-expand app-navbar">
+
+  <div class="container-fluid">
+    <a
+      class="navbar-brand"
+      routerLink="/dashboard">
+      <span class="brand-mark" aria-hidden="true">A</span>
+      Academy aziendale
+    </a>
+    <div class="navbar-collapse justify-content-between">
+      <ul class="navbar-nav">
+        <li class="nav-item" *ifAuthenticated>
+          <a class="nav-link" routerLinkActive="active" routerLink="/dashboard">Dashboard</a>
+        </li>
+
+        <li class="nav-item" *ifAuthenticated>
+          <a class="nav-link" routerLinkActive="active" routerLink="/corsi">I miei corsi</a>
+        </li>
+
+        <li class="nav-item" *appIfAdmin>
+          <a class="nav-link" routerLinkActive="active" routerLink="/admin">Area referente academy</a>
+        </li>
+      </ul>
+      <div class="d-flex">
+        <ul class="navbar-nav">
+
+          <app-user-menu
+            *ifAuthenticated="true; else loginBtn"
+            [user]="currentUser()!"
+            (logout)="logout()"></app-user-menu>
+
+          <ng-template #loginBtn>
+            <li class="nav-item">
+              <a class="nav-link" routerLinkActive="active" routerLink="/login">Login</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" routerLinkActive="active" routerLink="/register">Registrati</a>
+            </li>
+          </ng-template>
+
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>

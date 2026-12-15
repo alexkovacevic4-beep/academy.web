@@ -1,0 +1,187 @@
+<div class="container my-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">I miei corsi</h1>
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="load()" [disabled]="loading()">Aggiorna</button>
+  </div>
+
+  <!-- viste: da completare / scaduti / completati / tutti -->
+  <ul class="nav nav-pills mb-3 flex-wrap gap-1" role="tablist">
+    @for (v of viste; track v.value) {
+      <li class="nav-item">
+        <button type="button" class="nav-link" role="tab"
+          [class.active]="vista() === v.value"
+          [attr.aria-selected]="vista() === v.value"
+          (click)="vista.set(v.value)">
+          {{ v.label }}
+          <span class="badge rounded-pill ms-1"
+            [class.text-bg-light]="vista() === v.value"
+            [class.text-bg-secondary]="vista() !== v.value">{{ conteggi()[v.value] }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+
+  <!-- filtri -->
+  <div class="row g-2 align-items-end mb-3">
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label small mb-1" for="filtro-categoria">Categoria</label>
+      <select id="filtro-categoria" class="form-select form-select-sm"
+        [value]="filtroCategoria()" (change)="filtroCategoria.set($any($event.target).value)">
+        <option value="">Tutte le categorie</option>
+        @for (c of categorie(); track c) {
+          <option [value]="c">{{ c }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label small mb-1" for="filtro-scadenza">Scadenza</label>
+      <select id="filtro-scadenza" class="form-select form-select-sm"
+        [value]="filtroScadenza()" (change)="filtroScadenza.set($any($event.target).value)">
+        @for (o of opzioniScadenza; track o.value) {
+          <option [value]="o.value">{{ o.label }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      @if (filtriAttivi()) {
+        <button type="button" class="btn btn-link btn-sm px-0" (click)="azzeraFiltri()">Azzera filtri</button>
+      }
+    </div>
+  </div>
+
+  @if (errore()) {
+    <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+      {{ errore() }}
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Riprova</button>
+    </div>
+  }
+
+  <div class="row g-4">
+    <!-- elenco -->
+    <div [class]="selected() ? 'col-lg-7' : 'col-12'">
+      @if (loading() && corsi().length === 0) {
+        <p class="text-body-secondary">Caricamento dei corsi…</p>
+      } @else if (!errore() && corsi().length === 0) {
+        <p class="text-body-secondary">Non hai corsi assegnati.</p>
+      } @else if (corsiFiltrati().length === 0) {
+        <p class="text-body-secondary">
+          Nessun corso corrisponde ai filtri selezionati.
+          @if (filtriAttivi()) {
+            <button type="button" class="btn btn-link btn-sm p-0 align-baseline" (click)="azzeraFiltri()">Azzera filtri</button>
+          }
+        </p>
+      } @else {
+        <div class="list-group">
+          @for (corso of corsiFiltrati(); track corso.id) {
+            <button type="button"
+              class="list-group-item list-group-item-action corso-item"
+              [class.active-corso]="corso.id === selectedId()"
+              [attr.aria-current]="corso.id === selectedId() ? 'true' : null"
+              (click)="seleziona(corso)">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div class="min-w-0">
+                  <div class="fw-semibold text-truncate">{{ corso.titolo }}</div>
+                  <div class="small text-body-secondary">
+                    {{ corso.categoria }} · {{ corso.durataOre | number:'1.0-1' }} h
+                    @if (corso.obbligatorio) { · <span class="text-body">Obbligatorio</span> }
+                  </div>
+                </div>
+                <span class="badge flex-shrink-0" [class]="classeStato(corso.stato)">{{ etichettaStato(corso.stato) }}</span>
+              </div>
+              <div class="small mt-1">
+                <span class="text-body-secondary">Assegnato il {{ corso.dataAssegnazione | date:'dd/MM/yyyy' }} · </span>
+                @if (corso.stato === 'Completato') {
+                  <span class="text-body-secondary">Completato il {{ corso.dataCompletamento | date:'dd/MM/yyyy' }}</span>
+                } @else if (corso.dataScadenza) {
+                  <span [class.text-danger]="corso.stato === 'Scaduto'" [class.text-warning-emphasis]="inScadenza(corso)"
+                    [class.text-body-secondary]="corso.stato !== 'Scaduto' && !inScadenza(corso)">
+                    Scadenza {{ corso.dataScadenza | date:'dd/MM/yyyy' }} ({{ tempoRimasto(corso) }})
+                  </span>
+                } @else {
+                  <span class="text-body-secondary">Nessuna scadenza</span>
+                }
+              </div>
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- dettaglio -->
+    @if (selected(); as corso) {
+      <div class="col-lg-5">
+        <div class="card dettaglio-corso">
+          <div class="card-header d-flex justify-content-between align-items-start gap-2">
+            <h2 class="h5 mb-0">{{ corso.titolo }}</h2>
+            <button type="button" class="btn-close" aria-label="Chiudi dettaglio" (click)="seleziona(null)"></button>
+          </div>
+          <div class="card-body">
+            <p class="mb-3">
+              <span class="badge me-1" [class]="classeStato(corso.stato)">{{ etichettaStato(corso.stato) }}</span>
+              @if (corso.obbligatorio) {
+                <span class="badge text-bg-warning">Obbligatorio</span>
+              }
+            </p>
+
+            @if (corso.descrizione) {
+              <p class="dettaglio-descrizione">{{ corso.descrizione }}</p>
+            } @else {
+              <p class="text-body-secondary fst-italic">Nessuna descrizione.</p>
+            }
+
+            <dl class="row small mb-0">
+              <dt class="col-5">Categoria</dt>
+              <dd class="col-7">{{ corso.categoria }}</dd>
+              <dt class="col-5">Durata</dt>
+              <dd class="col-7">{{ corso.durataOre | number:'1.0-1' }} ore</dd>
+              <dt class="col-5">Assegnato il</dt>
+              <dd class="col-7">{{ corso.dataAssegnazione | date:'dd/MM/yyyy' }}</dd>
+              <dt class="col-5">Scadenza</dt>
+              <dd class="col-7">
+                @if (corso.dataScadenza) {
+                  {{ corso.dataScadenza | date:'dd/MM/yyyy' }}
+                  @if (tempoRimasto(corso); as t) {
+                    <span [class.text-danger]="corso.stato === 'Scaduto'"> ({{ t }})</span>
+                  }
+                } @else {
+                  Nessuna
+                }
+              </dd>
+              @if (corso.dataCompletamento) {
+                <dt class="col-5">Completato il</dt>
+                <dd class="col-7">{{ corso.dataCompletamento | date:'dd/MM/yyyy' }}</dd>
+              }
+            </dl>
+          </div>
+
+          @if (corso.stato !== 'Completato') {
+            <div class="card-footer">
+              @if (erroreCompletamento()) {
+                <div class="alert alert-danger py-2 small" role="alert">{{ erroreCompletamento() }}</div>
+              }
+              @if (!confermaCompletamento()) {
+                <button type="button" class="btn btn-success w-100" (click)="confermaCompletamento.set(true)">
+                  Segna come completato
+                </button>
+              } @else {
+                <p class="small mb-2">Confermi di aver completato questo corso? L'operazione non si può annullare.</p>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-success flex-grow-1" [disabled]="completando()" (click)="completa(corso)">
+                    {{ completando() ? 'Salvataggio…' : 'Sì, completato' }}
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary" [disabled]="completando()" (click)="confermaCompletamento.set(false)">
+                    Annulla
+                  </button>
+                </div>
+              }
+            </div>
+          } @else if (erroreCompletamento()) {
+            <div class="card-footer">
+              <div class="alert alert-warning py-2 small mb-0" role="status">{{ erroreCompletamento() }}</div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,27 @@
+.dipendente-picker {
+  position: relative;
+}
+
+/* spazio per il pulsante "svuota" */
+.dipendente-picker .form-control {
+  padding-right: 2rem;
+}
+
+.dipendente-picker-svuota {
+  position: absolute;
+  top: 50%;
+  right: .6rem;
+  transform: translateY(-50%);
+  font-size: .6rem;
+}
+
+/* il campo non valido ha già l'icona di bootstrap a destra: sposto la X */
+.dipendente-picker .is-invalid ~ .dipendente-picker-svuota {
+  right: 2.2rem;
+}
+
+/* elenco dei suggerimenti scorrevole */
+.dipendente-picker-popup {
+  max-height: 18rem;
+  overflow-y: auto;
+}

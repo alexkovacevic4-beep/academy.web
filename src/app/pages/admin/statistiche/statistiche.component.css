@@ -1,0 +1,43 @@
+.stat-valore {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.col-numero {
+  text-align: end;
+  white-space: nowrap;
+  width: 8rem;
+}
+
+.col-percentuale {
+  width: 14rem;
+  min-width: 10rem;
+}
+
+.barra {
+  height: .5rem;
+  flex: 1 1 auto;
+}
+
+.perc {
+  width: 4rem;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.mese::first-letter {
+  text-transform: uppercase;
+}
+
+tbody tr.vuota td {
+  color: var(--bs-secondary-color);
+}
+
+.contenuto {
+  transition: opacity .15s;
+}
+
+.in-aggiornamento {
+  opacity: .5;
+}

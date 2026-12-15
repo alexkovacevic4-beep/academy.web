@@ -1,0 +1,24 @@
+.user-menu-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  font-size: .8125rem;
+  border-radius: 0;
+  background-color: var(--brand-soft);
+  color: var(--brand-soft-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.logout-item {
+  cursor: pointer;
+  transition: color .15s, background-color .15s;
+}
+
+.logout-item:hover,
+.logout-item:focus-visible {
+  color: #b91c1c;
+  background-color: #fef2f2;
+}
