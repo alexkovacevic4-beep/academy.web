@@ -29,21 +29,27 @@
 
         <div class="mb-3">
           <label class="form-label" for="reg-password">Password</label>
-          <input id="reg-password" class="form-control" type="password" autocomplete="new-password"
-            formControlName="password" [class.is-invalid]="isInvalid('password')"
-            aria-describedby="reg-password-help">
+          <div class="input-group has-validation">
+            <input id="reg-password" class="form-control" [type]="mostraPassword() ? 'text' : 'password'"
+              autocomplete="new-password" formControlName="password" [class.is-invalid]="isInvalid('password')"
+              aria-describedby="reg-password-help">
+            <button appPasswordToggle [(visible)]="mostraPassword" controls="reg-password"></button>
+            <div class="invalid-feedback">La password non rispetta i requisiti.</div>
+          </div>
           <div id="reg-password-help" class="form-text">
             Almeno 8 caratteri, con una maiuscola, una minuscola, un numero e un carattere speciale.
           </div>
-          <div class="invalid-feedback">La password non rispetta i requisiti.</div>
         </div>
 
         <div class="mb-3">
           <label class="form-label" for="reg-confirm">Conferma password</label>
-          <input id="reg-confirm" class="form-control" type="password" autocomplete="new-password"
-            formControlName="confirmPassword"
-            [class.is-invalid]="registerForm.controls.confirmPassword.touched && (registerForm.controls.confirmPassword.invalid || registerForm.hasError('passwordMismatch'))">
-          <div class="invalid-feedback">Le password non coincidono.</div>
+          <div class="input-group has-validation">
+            <input id="reg-confirm" class="form-control" [type]="mostraConferma() ? 'text' : 'password'"
+              autocomplete="new-password" formControlName="confirmPassword"
+              [class.is-invalid]="registerForm.controls.confirmPassword.touched && (registerForm.controls.confirmPassword.invalid || registerForm.hasError('passwordMismatch'))">
+            <button appPasswordToggle [(visible)]="mostraConferma" controls="reg-confirm"></button>
+            <div class="invalid-feedback">Le password non coincidono.</div>
+          </div>
         </div>
 
         @if (errorMessage()) {

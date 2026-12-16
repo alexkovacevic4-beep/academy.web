@@ -3,6 +3,7 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Va
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService, authErrorMessage, PASSWORD_PATTERN } from '../../services/auth.service';
+import { PasswordToggleComponent } from '../../components/password-toggle/password-toggle.component';
 
 const passwordsMatch = (group: AbstractControl): ValidationErrors | null => {
   const password = group.get('password')?.value;
@@ -12,7 +13,7 @@ const passwordsMatch = (group: AbstractControl): ValidationErrors | null => {
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterModule],
+  imports: [ReactiveFormsModule, RouterModule, PasswordToggleComponent],
   templateUrl: './register.component.html',
   styleUrl: './register.component.css',
 })
@@ -32,6 +33,8 @@ export class RegisterComponent {
 
   errorMessage = signal<string | null>(null);
   loading = signal(false);
+  mostraPassword = signal(false);
+  mostraConferma = signal(false);
 
   isInvalid(name: keyof typeof this.registerForm.controls) {
     const control = this.registerForm.controls[name];

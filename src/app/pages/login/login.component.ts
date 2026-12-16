@@ -4,10 +4,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AuthService, authErrorMessage } from '../../services/auth.service';
+import { PasswordToggleComponent } from '../../components/password-toggle/password-toggle.component';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterModule],
+  imports: [ReactiveFormsModule, RouterModule, PasswordToggleComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
 })
@@ -26,6 +27,7 @@ export class LoginComponent implements OnInit {
   errorMessage = signal<string | null>(null);
   infoMessage = signal<string | null>(null);
   loading = signal(false);
+  mostraPassword = signal(false);
 
   ngOnInit() {
     const params = this.activatedRoute.snapshot.queryParams;
