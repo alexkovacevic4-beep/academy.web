@@ -9,7 +9,17 @@ import { adminGuard } from './utils/admin.guard';
 import { guestGuard } from './utils/guest.guard';
 
 export const routes: Routes = [
-  // le uniche pagine accessibili senza login (chi è già autenticato va alla dashboard)
+  // pagina iniziale pubblica: ha una testata propria, quindi senza navbar (vedi app.ts)
+  {
+    path: '',
+    pathMatch: 'full',
+    loadComponent: () => import('./pages/home/home.component').then(m => m.HomeComponent),
+    canActivate: [guestGuard],
+    data: { senzaNavbar: true },
+    title: 'Academy aziendale'
+  },
+
+  // le altre pagine accessibili senza login (chi è già autenticato va alla dashboard)
   {
     path: 'login',
     component: LoginComponent,
@@ -28,11 +38,6 @@ export const routes: Routes = [
     path: '',
     canActivateChild: [authGuard],
     children: [
-      {
-        path: '',
-        pathMatch: 'full',
-        redirectTo: 'dashboard'
-      },
       {
         path: 'dashboard',
         component: DashboardComponent,

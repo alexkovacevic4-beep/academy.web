@@ -71,7 +71,7 @@ Un nuovo account creato dalla pagina **Registrati** ha il ruolo Dipendente e pu�
 
 ## Funzionalità
 
-Tutte le pagine richiedono il login, tranne **Accedi** e **Registrati**. Dopo il login si arriva alla
+Tutte le pagine richiedono il login, tranne la **pagina iniziale**, **Accedi** e **Registrati**. Dopo il login si arriva alla
 **Dashboard**; con il logout si torna alla pagina di accesso. Se la sessione scade si viene riportati
 al login e, dopo l'accesso, alla pagina in cui ci si trovava.
 
@@ -121,12 +121,13 @@ nel modulo o sopra l'elenco interessato.
 ```
 src/app/
 ├── app.config.ts            # provider globali: router, HttpClient + interceptor, caricamento utente all'avvio
-├── app.routes.ts            # rotte; tutte protette da authGuard tranne login e register
+├── app.routes.ts            # rotte; tutte protette da authGuard tranne home, login e register
 ├── components/
 │   ├── navbar/              # menu principale (le voci dipendono dal ruolo)
 │   ├── notifiche/           # messaggi di conferma dopo le operazioni riuscite
 │   └── user-menu/           # avatar, nome, ruolo e logout
 ├── pages/
+│   ├── home/                # pagina iniziale pubblica (chi ha già fatto l'accesso va alla dashboard)
 │   ├── login/  register/    # accesso e registrazione
 │   ├── dashboard/           # pagina iniziale dopo il login
 │   ├── corsi/               # I miei corsi (dipendente)
