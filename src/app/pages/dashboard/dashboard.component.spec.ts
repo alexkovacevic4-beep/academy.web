@@ -65,7 +65,7 @@ describe('DashboardComponent', () => {
     expect(testo).toContain('Mario');
     expect(testo).toContain('La mia formazione');
     expect(testo).not.toContain('Andamento dell\'academy');
-    expect(testo).not.toContain('Catalogo corsi');
+    expect(testo).not.toContain('Assegna corso');
   });
 
   it('per l\'admin mostra anche il riepilogo dell\'academy', async () => {
@@ -84,7 +84,8 @@ describe('DashboardComponent', () => {
 
     const testo: string = fixture.nativeElement.textContent;
     expect(testo).toContain('Andamento dell\'academy');
-    expect(testo).toContain('Catalogo corsi');
+    expect(testo).toContain('assegnazione scaduta da sollecitare');
+    expect(testo).toContain('Assegna corso');
     expect(testo).toContain('Non hai corsi assegnati');
   });
 });

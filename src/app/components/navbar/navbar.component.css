@@ -1,0 +1,131 @@
+.marchio {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--font-display);
+}
+
+.voce {
+  display: block;
+  padding: .625rem .75rem;
+  border-radius: 6px;
+  color: #454b57;
+  text-decoration: none;
+}
+
+.voce:hover {
+  background: #eceef1;
+  color: var(--ink);
+}
+
+.voce.attiva {
+  background: var(--panel-active);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.gruppo {
+  padding: 1.5rem .75rem .375rem;
+  color: #626977;
+  font-size: .8125rem;
+}
+
+.laterale {
+  background: var(--panel);
+}
+
+.laterale nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* computer: colonna fissa a sinistra */
+@media (min-width: 992px) {
+  .laterale {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    height: 100vh;
+    padding: 1.5rem 1rem;
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+  }
+
+  .testa { padding: 0 .5rem; }
+  .apri-menu { display: none; }
+
+  .menu {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+}
+
+/* telefono e tablet: barra in alto, il menu si apre sotto */
+@media (max-width: 991.98px) {
+  :host {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    display: block;
+  }
+
+  .laterale { border-bottom: 1px solid var(--line); }
+
+  .testa {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--topbar-height);
+    padding: 0 1.25rem;
+  }
+
+  .apri-menu { min-height: 44px; }
+
+  .menu {
+    display: none;
+    max-height: calc(100dvh - var(--topbar-height));
+    padding: .5rem .5rem 1.25rem;
+    overflow-y: auto;
+  }
+
+  .menu.aperto { display: block; }
+  .menu app-user-menu { margin-top: 1rem; }
+}
+
+.barra-ospite {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  min-height: var(--topbar-height);
+  padding: 0 clamp(1rem, 3vw, 2.5rem);
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.barra-ospite nav { display: flex; }
+
+@media (max-width: 575.98px) {
+  .barra-ospite .marchio { line-height: 1.2; }
+  .barra-ospite .voce { padding-inline: .5rem; }
+}

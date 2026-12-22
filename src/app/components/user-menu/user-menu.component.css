@@ -1,24 +1,27 @@
-.user-menu-avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
+:host {
+  display: block;
+  padding: 0 .75rem;
+}
+
+.nome {
+  font-weight: 500;
+}
+
+.email {
+  overflow: hidden;
+  color: var(--muted);
   font-size: .8125rem;
-  border-radius: 0;
-  background-color: var(--brand-soft);
-  color: var(--brand-soft-text);
-  font-weight: 600;
-  cursor: pointer;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.logout-item {
-  cursor: pointer;
-  transition: color .15s, background-color .15s;
+.esci {
+  min-height: 44px;
+  padding: 0;
+  font-weight: 400;
+  text-decoration: none;
 }
 
-.logout-item:hover,
-.logout-item:focus-visible {
-  color: #b91c1c;
-  background-color: #fef2f2;
+.esci:hover {
+  text-decoration: underline;
 }

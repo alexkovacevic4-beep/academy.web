@@ -1,8 +1,8 @@
 <div class="auth-page">
 <div class="container">
   <div class="row justify-content-center">
-    <div class="col-lg-5 col-md-8 col-12 auth-card">
-      <h2 class="h4 mb-4 text-center">Crea un account</h2>
+    <div class="auth-card">
+      <h2 class="mb-4">Crea un account</h2>
 
       <form [formGroup]="registerForm" (ngSubmit)="register()" novalidate>
         <div class="row">
@@ -60,7 +60,7 @@
           <button type="submit" class="btn btn-primary" [disabled]="loading()">Registrati</button>
         </div>
 
-        <p class="text-center mb-0">
+        <p class="mb-0">
           Hai già un account? <a routerLink="/login">Accedi</a>
         </p>
       </form>

@@ -47,7 +47,7 @@
           <th scope="col">Dipendente</th>
           <th scope="col" class="col-numero">Assegnati</th>
           <th scope="col" class="col-numero">Completati</th>
-          <th scope="col" class="col-numero d-none d-xl-table-cell">Da completare</th>
+          <th scope="col" class="col-numero d-none d-xxl-table-cell">Da completare</th>
           <th scope="col" class="col-numero">Scaduti</th>
           <th scope="col" class="col-percentuale">Completamento</th>
           <th scope="col" class="text-end"><span class="visually-hidden">Azioni</span></th>
@@ -59,20 +59,20 @@
             <td>
               <div class="d-flex align-items-center gap-2">
                 <span class="avatar" aria-hidden="true">{{ iniziali(r.utente) }}</span>
-                <div class="text-truncate">
+                <div class="persona text-truncate">
                   <div class="fw-semibold">
                     {{ r.utente.nome }} {{ r.utente.cognome }}
                     @if (r.utente.ruolo === 'Admin') {
                       <span class="badge text-bg-primary ms-1">Referente</span>
                     }
                   </div>
-                  <div class="small text-body-secondary text-truncate">{{ r.utente.email }}</div>
+                  <div class="small text-body-secondary text-truncate" [title]="r.utente.email">{{ r.utente.email }}</div>
                 </div>
               </div>
             </td>
             <td class="col-numero">{{ r.assegnati }}</td>
             <td class="col-numero">{{ r.completati }}</td>
-            <td class="col-numero d-none d-xl-table-cell">{{ r.daCompletare }}</td>
+            <td class="col-numero d-none d-xxl-table-cell">{{ r.daCompletare }}</td>
             <td class="col-numero" [class.text-danger]="r.scaduti > 0" [class.fw-semibold]="r.scaduti > 0">{{ r.scaduti }}</td>
             <td>
               @if (r.percentuale === null) {
@@ -81,7 +81,7 @@
                 <div class="d-flex align-items-center gap-2">
                   <div class="progress barra" role="progressbar" [attr.aria-valuenow]="r.percentuale"
                     aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Completamento ' + r.percentuale + '%'">
-                    <div class="progress-bar bg-success" [style.width.%]="r.percentuale"></div>
+                    <div class="progress-bar" [style.width.%]="r.percentuale"></div>
                   </div>
                   <span class="perc">{{ r.percentuale }}%</span>
                 </div>
@@ -97,7 +97,7 @@
                   [attr.aria-label]="'Statistiche di ' + r.utente.nome + ' ' + r.utente.cognome">Statistiche</a>
                 <a class="btn btn-outline-primary" routerLink="/admin"
                   [queryParams]="{ sezione: 'assegnazioni', dipendente: r.utente.id, nuova: 1 }"
-                  [attr.aria-label]="'Assegna un corso a ' + r.utente.nome + ' ' + r.utente.cognome">Assegna<span class="d-none d-xl-inline"> corso</span></a>
+                  [attr.aria-label]="'Assegna un corso a ' + r.utente.nome + ' ' + r.utente.cognome">Assegna<span class="d-none d-xxl-inline"> corso</span></a>
               </div>
             </td>
           </tr>

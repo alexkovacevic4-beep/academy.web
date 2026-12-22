@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 import { LoginComponent } from './pages/login/login.component';
 import { RegisterComponent } from './pages/register/register.component';
 import { CorsiComponent } from './pages/corsi/corsi.component';
-import { AdminComponent } from './pages/admin/admin.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { authGuard } from './utils/auth.guard';
 import { adminGuard } from './utils/admin.guard';
@@ -50,7 +49,7 @@ export const routes: Routes = [
       },
       {
         path: 'admin',
-        component: AdminComponent,
+        loadComponent: () => import('./pages/admin/admin.component').then(m => m.AdminComponent),
         canActivate: [adminGuard],
         title: 'Area referente academy'
       },

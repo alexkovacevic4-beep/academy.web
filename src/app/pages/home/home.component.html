@@ -3,7 +3,7 @@
     <a class="brand" routerLink="/"><span class="logo" aria-hidden="true">A</span>Academy aziendale</a>
     <nav aria-label="Accesso">
       <a class="link" routerLink="/login">Accedi</a>
-      <a class="cta cta-ink" routerLink="/register">Registrati</a>
+      <a class="cta cta-main" routerLink="/register">Registrati</a>
     </nav>
   </div>
 </header>
@@ -15,7 +15,7 @@
         <h1>Sai sempre quale corso fare, e per quando.</h1>
         <p>I corsi che l’azienda ti assegna, con le scadenze in ordine e i completamenti salvati.</p>
         <div class="actions">
-          <a class="cta cta-ink" routerLink="/login">Accedi</a>
+          <a class="cta cta-main" routerLink="/login">Accedi</a>
           <a class="cta cta-line" routerLink="/register">Crea un account</a>
         </div>
       </div>
@@ -24,19 +24,19 @@
           <p class="panel-title">I miei corsi</p>
           <ol>
             <li class="course is-late">
-              <div class="course-row"><strong>Sicurezza sul lavoro</strong><span class="chip late">Scaduto</span></div>
-              <div class="course-meta"><span class="when-late">scaduto da 3 giorni</span><span class="chip must">Obbligatorio</span></div>
+              <div class="course-row"><strong>Sicurezza sul lavoro</strong><span class="badge text-bg-danger">Scaduto</span></div>
+              <div class="course-meta"><span class="when-late">scaduto da 3 giorni</span><span class="badge text-bg-warning">Obbligatorio</span></div>
             </li>
             <li class="course is-doing">
-              <div class="course-row"><strong>Protezione dei dati personali</strong><span class="chip doing">In corso</span></div>
+              <div class="course-row"><strong>Protezione dei dati personali</strong><span class="badge text-bg-info">In corso</span></div>
               <div class="course-meta">scade tra 5 giorni</div>
             </li>
             <li class="course">
-              <div class="course-row"><strong>Comunicazione efficace</strong><span class="chip todo">Da iniziare</span></div>
+              <div class="course-row"><strong>Comunicazione efficace</strong><span class="badge text-bg-secondary">Da iniziare</span></div>
               <div class="course-meta">scade tra 18 giorni</div>
             </li>
             <li class="course is-ok">
-              <div class="course-row"><strong>Excel avanzato</strong><span class="chip ok">Completato</span></div>
+              <div class="course-row"><strong>Excel avanzato</strong><span class="badge text-bg-success">Completato</span></div>
               <div class="course-meta">completato il {{ traGiorni(-40) | date:'dd/MM/yyyy' }}</div>
             </li>
           </ol>
@@ -57,9 +57,9 @@
     </div>
   </section>
 
-  <section class="dark">
+  <section class="manage">
     <div class="wrap">
-      <div class="dark-head">
+      <div class="manage-head">
         <h2>Per chi gestisce l’Academy</h2>
         <p>Il referente pubblica i corsi, li assegna con una scadenza e vede chi è in ritardo.</p>
       </div>
@@ -67,10 +67,10 @@
         <table>
           <thead><tr><th scope="col">Dipendente</th><th scope="col">Corso</th><th scope="col">Scadenza</th><th scope="col">Stato</th></tr></thead>
           <tbody>
-            <tr><td>Giulia Ferri</td><td>Sicurezza sul lavoro</td><td>{{ traGiorni(-3) | date:'dd/MM/yyyy' }}</td><td><span class="chip late">Scaduto</span></td></tr>
-            <tr><td>Andrea Villa</td><td>Protezione dei dati personali</td><td>{{ traGiorni(5) | date:'dd/MM/yyyy' }}</td><td><span class="chip doing">In corso</span></td></tr>
-            <tr><td>Elena Moro</td><td>Comunicazione efficace</td><td>{{ traGiorni(18) | date:'dd/MM/yyyy' }}</td><td><span class="chip todo">Da iniziare</span></td></tr>
-            <tr><td>Pietro Sala</td><td>Excel avanzato</td><td>{{ traGiorni(-22) | date:'dd/MM/yyyy' }}</td><td><span class="chip ok">Completato</span></td></tr>
+            <tr><td>Giulia Ferri</td><td>Sicurezza sul lavoro</td><td>{{ traGiorni(-3) | date:'dd/MM/yyyy' }}</td><td><span class="badge text-bg-danger">Scaduto</span></td></tr>
+            <tr><td>Andrea Villa</td><td>Protezione dei dati personali</td><td>{{ traGiorni(5) | date:'dd/MM/yyyy' }}</td><td><span class="badge text-bg-info">In corso</span></td></tr>
+            <tr><td>Elena Moro</td><td>Comunicazione efficace</td><td>{{ traGiorni(18) | date:'dd/MM/yyyy' }}</td><td><span class="badge text-bg-secondary">Da iniziare</span></td></tr>
+            <tr><td>Pietro Sala</td><td>Excel avanzato</td><td>{{ traGiorni(-22) | date:'dd/MM/yyyy' }}</td><td><span class="badge text-bg-success">Completato</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -99,7 +99,7 @@
     <div class="wrap">
       <h2>I tuoi corsi ti aspettano.</h2>
       <div class="actions">
-        <a class="cta cta-ink" routerLink="/login">Accedi</a>
+        <a class="cta cta-main" routerLink="/login">Accedi</a>
         <a class="cta cta-line" routerLink="/register">Registrati</a>
       </div>
     </div>

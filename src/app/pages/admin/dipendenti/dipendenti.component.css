@@ -5,17 +5,22 @@
   justify-content: center;
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: 0;
-  background-color: var(--bs-primary-bg-subtle);
-  color: var(--bs-primary-text-emphasis);
+  border-radius: 6px;
+  background-color: var(--panel-active);
+  color: var(--ink);
   font-size: .85rem;
   font-weight: 600;
+}
+
+/* email lunghe: puntini, l'indirizzo completo è nel tooltip */
+.persona {
+  max-width: 13rem;
 }
 
 .col-numero {
   text-align: end;
   white-space: nowrap;
-  width: 5.5rem;
+  width: 4.75rem;
 }
 
 .col-percentuale {
@@ -27,7 +32,7 @@
 }
 
 .barra {
-  height: .5rem;
+  height: 6px;
   flex: 1 1 auto;
 }
 
@@ -38,7 +43,7 @@
 }
 
 /* su schermi stretti resta solo la percentuale, così i pulsanti stanno nella riga */
-@media (max-width: 1199.98px) {
+@media (max-width: 1399.98px) {
   .barra {
     display: none;
   }

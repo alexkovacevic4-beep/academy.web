@@ -2,36 +2,20 @@
   min-width: 0;
 }
 
-.azione,
-.stat {
-  color: inherit;
-  transition: border-color .15s, box-shadow .15s;
+.stato {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
 }
 
-.azione:hover,
-.azione:focus-visible,
-.stat:hover,
-.stat:focus-visible {
-  border-color: var(--bs-primary);
-  box-shadow: 0 .125rem .5rem rgba(0, 0, 0, .08);
+.stato:hover {
+  text-decoration: underline;
 }
 
-.azione-admin {
-  background-color: #f0fdfa;
-  border-color: #c7ebe5;
-}
-
-.azione-tag {
-  font-size: .6875rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: .06em;
-  color: var(--bs-primary);
-  margin-bottom: .25rem;
-}
-
-.stat-valore {
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.2;
+.sollecitare th[scope="row"] {
+  width: 26%;
+  font-weight: 500;
 }

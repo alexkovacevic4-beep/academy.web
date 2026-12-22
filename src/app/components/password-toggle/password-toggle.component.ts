@@ -44,7 +44,7 @@ import { Component, input, model } from '@angular/core';
       align-items: center;
       justify-content: center;
       padding-inline: .75rem;
-      color: #6b7280;
+      color: var(--bs-secondary-color);
     }
     :host:hover,
     :host:focus-visible {

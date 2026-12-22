@@ -3,13 +3,17 @@
 }
 
 .corso-item.active-corso {
-  background-color: var(--bs-primary-bg-subtle);
-  border-left: 3px solid var(--bs-primary);
+  background-color: var(--panel-active);
 }
 
 .dettaglio-corso {
   position: sticky;
-  top: 1rem;
+  top: 1.5rem;
+}
+
+.dettaglio-corso dt {
+  font-weight: 400;
+  color: var(--muted);
 }
 
 .dettaglio-descrizione {

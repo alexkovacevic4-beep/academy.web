@@ -1,45 +1,39 @@
-<nav class="navbar navbar-expand app-navbar">
-
-  <div class="container-fluid">
-    <a
-      class="navbar-brand"
-      routerLink="/">
-      <span class="brand-mark" aria-hidden="true">A</span>
-      Academy aziendale
-    </a>
-    <div class="navbar-collapse justify-content-between">
-      <ul class="navbar-nav">
-        <li class="nav-item" *ifAuthenticated>
-          <a class="nav-link" routerLinkActive="active" routerLink="/dashboard">Dashboard</a>
-        </li>
-
-        <li class="nav-item" *ifAuthenticated>
-          <a class="nav-link" routerLinkActive="active" routerLink="/corsi">I miei corsi</a>
-        </li>
-
-        <li class="nav-item" *appIfAdmin>
-          <a class="nav-link" routerLinkActive="active" routerLink="/admin">Area referente academy</a>
-        </li>
-      </ul>
-      <div class="d-flex">
-        <ul class="navbar-nav">
-
-          <app-user-menu
-            *ifAuthenticated="true; else loginBtn"
-            [user]="currentUser()!"
-            (logout)="logout()"></app-user-menu>
-
-          <ng-template #loginBtn>
-            <li class="nav-item">
-              <a class="nav-link" routerLinkActive="active" routerLink="/login">Login</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" routerLinkActive="active" routerLink="/register">Registrati</a>
-            </li>
-          </ng-template>
-
-        </ul>
-      </div>
-    </div>
+<div class="laterale" *ifAuthenticated="true; else ospite" (keydown.escape)="menuAperto.set(false)">
+  <div class="testa">
+    <a class="marchio" routerLink="/dashboard"><span class="logo" aria-hidden="true">A</span>Academy aziendale</a>
+    <button type="button" class="btn btn-outline-secondary apri-menu" aria-controls="menu-principale"
+      [attr.aria-expanded]="menuAperto()" (click)="menuAperto.set(!menuAperto())">
+      {{ menuAperto() ? 'Chiudi' : 'Menu' }}
+    </button>
   </div>
-</nav>
+
+  <div id="menu-principale" class="menu" [class.aperto]="menuAperto()">
+    <nav aria-label="Menu principale">
+      <a class="voce" routerLink="/dashboard" routerLinkActive="attiva" ariaCurrentWhenActive="page">Dashboard</a>
+      <a class="voce" routerLink="/corsi" routerLinkActive="attiva" ariaCurrentWhenActive="page">I miei corsi</a>
+
+      <ng-container *appIfAdmin>
+        <div class="gruppo">Area referente</div>
+        @for (s of sezioni; track s.value) {
+          <a class="voce" routerLink="/admin" [queryParams]="{ sezione: s.value }"
+            [class.attiva]="sezioneAttiva() === s.value"
+            [attr.aria-current]="sezioneAttiva() === s.value ? 'page' : null">{{ s.label }}</a>
+        }
+      </ng-container>
+    </nav>
+
+    @if (currentUser(); as user) {
+      <app-user-menu [user]="user" (logout)="logout()" />
+    }
+  </div>
+</div>
+
+<ng-template #ospite>
+  <div class="barra-ospite">
+    <a class="marchio" routerLink="/"><span class="logo" aria-hidden="true">A</span>Academy aziendale</a>
+    <nav aria-label="Accesso">
+      <a class="voce" routerLink="/login" routerLinkActive="attiva" ariaCurrentWhenActive="page">Accedi</a>
+      <a class="voce" routerLink="/register" routerLinkActive="attiva" ariaCurrentWhenActive="page">Registrati</a>
+    </nav>
+  </div>
+</ng-template>

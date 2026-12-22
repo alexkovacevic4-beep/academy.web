@@ -1,8 +1,8 @@
-<div class="container my-4">
-  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <h1 class="h3 mb-0">I miei corsi</h1>
-    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="load()" [disabled]="loading()">Aggiorna</button>
-  </div>
+<div class="container mb-5">
+  <header class="testata">
+    <h1 class="mb-0">I miei corsi</h1>
+    <button type="button" class="btn btn-outline-secondary" (click)="load()" [disabled]="loading()">Aggiorna</button>
+  </header>
 
   <!-- viste: da completare / scaduti / completati / tutti -->
   <ul class="nav nav-pills mb-3 flex-wrap gap-1" role="tablist">
@@ -13,9 +13,7 @@
           [attr.aria-selected]="vista() === v.value"
           (click)="vista.set(v.value)">
           {{ v.label }}
-          <span class="badge rounded-pill ms-1"
-            [class.text-bg-light]="vista() === v.value"
-            [class.text-bg-secondary]="vista() !== v.value">{{ conteggi()[v.value] }}</span>
+          <span class="badge ms-1">{{ conteggi()[v.value] }}</span>
         </button>
       </li>
     }
@@ -160,13 +158,13 @@
                 <div class="alert alert-danger py-2 small" role="alert">{{ erroreCompletamento() }}</div>
               }
               @if (!confermaCompletamento()) {
-                <button type="button" class="btn btn-success w-100" (click)="confermaCompletamento.set(true)">
+                <button type="button" class="btn btn-primary w-100" (click)="confermaCompletamento.set(true)">
                   Segna come completato
                 </button>
               } @else {
                 <p class="small mb-2">Confermi di aver completato questo corso? L'operazione non si può annullare.</p>
                 <div class="d-flex gap-2">
-                  <button type="button" class="btn btn-success flex-grow-1" [disabled]="completando()" (click)="completa(corso)">
+                  <button type="button" class="btn btn-primary flex-grow-1" [disabled]="completando()" (click)="completa(corso)">
                     {{ completando() ? 'Salvataggio…' : 'Sì, completato' }}
                   </button>
                   <button type="button" class="btn btn-outline-secondary" [disabled]="completando()" (click)="confermaCompletamento.set(false)">

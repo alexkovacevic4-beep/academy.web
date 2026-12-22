@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AcademyAdminStore } from './academy-admin.store';
@@ -9,7 +9,12 @@ import { DipendentiComponent } from './dipendenti/dipendenti.component';
 
 export type Sezione = 'catalogo' | 'assegnazioni' | 'dipendenti' | 'statistiche';
 
-const SEZIONI: Sezione[] = ['catalogo', 'assegnazioni', 'dipendenti', 'statistiche'];
+const TITOLI: Record<Sezione, string> = {
+  catalogo: 'Catalogo corsi',
+  assegnazioni: 'Assegnazioni',
+  dipendenti: 'Dipendenti',
+  statistiche: 'Riepilogo e statistiche',
+};
 
 /** Area referente academy: catalogo, assegnazioni, dipendenti e statistiche (solo Admin). */
 @Component({
@@ -25,13 +30,14 @@ export class AdminComponent implements OnInit {
   private router = inject(Router);
 
   sezione = signal<Sezione>('catalogo');
+  titolo = computed(() => TITOLI[this.sezione()]);
 
   constructor() {
-    // la scheda aperta è nell'URL (?sezione=...): così funzionano i link dalla dashboard
+    // la sezione aperta è nell'URL (?sezione=...): così funzionano il menu laterale, i link dalla dashboard
     // e dalla sezione Dipendenti (che aggiungono filtri come ?dipendente=5) e il tasto indietro
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
       const sezione = params.get('sezione') as Sezione;
-      this.sezione.set(SEZIONI.includes(sezione) ? sezione : 'catalogo');
+      this.sezione.set(Object.hasOwn(TITOLI, sezione) ? sezione : 'catalogo');
     });
   }
 
@@ -39,7 +45,7 @@ export class AdminComponent implements OnInit {
     this.store.load();
   }
 
-  /** Cambio scheda: l'URL perde i filtri della scheda precedente. */
+  /** Cambio sezione: l'URL perde i filtri della sezione precedente. */
   apri(sezione: Sezione) {
     this.router.navigate([], { relativeTo: this.route, queryParams: { sezione } });
   }

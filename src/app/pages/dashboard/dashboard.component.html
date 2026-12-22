@@ -1,64 +1,94 @@
-<div class="container my-4">
-  <header class="mb-4">
-    <h1 class="h3 mb-1">{{ saluto() }}, {{ user()?.nome }}</h1>
-    <p class="text-body-secondary mb-0">
-      @if (mieiLoading()) {
-        Stiamo caricando i tuoi corsi…
-      } @else if (mioRiepilogo().scaduti > 0) {
-        Hai {{ mioRiepilogo().scaduti }} {{ mioRiepilogo().scaduti === 1 ? 'corso scaduto' : 'corsi scaduti' }} da completare.
-      } @else if (mioRiepilogo().daCompletare > 0) {
-        Hai {{ mioRiepilogo().daCompletare }} {{ mioRiepilogo().daCompletare === 1 ? 'corso' : 'corsi' }} da completare.
-      } @else if (mioRiepilogo().totale > 0) {
-        Hai completato tutti i corsi assegnati. Ottimo lavoro!
-      } @else {
-        Ecco cosa puoi fare.
-      }
-    </p>
+<div class="container mb-5">
+  <header class="testata">
+    <div>
+      <h1 class="mb-0">{{ saluto() }}, {{ user()?.nome }}</h1>
+      <p>{{ sintesi() }}</p>
+    </div>
+    <a *appIfAdmin class="btn btn-primary" routerLink="/admin"
+      [queryParams]="{ sezione: 'assegnazioni', nuova: 1 }">Assegna corso</a>
   </header>
 
-  <!-- accesso rapido alle funzionalità -->
-  <nav class="row g-3 mb-4" aria-label="Accesso rapido">
-    <div class="col-sm-6 col-lg-3">
-      <a class="card h-100 text-decoration-none azione" routerLink="/corsi">
-        <div class="card-body">
-          <div class="fw-semibold">I miei corsi</div>
-          <div class="small text-body-secondary">Elenco, dettagli e completamento</div>
+  <!-- riepilogo academy: solo per il referente -->
+  <section *appIfAdmin class="mb-5" aria-labelledby="titolo-academy">
+    <h2 id="titolo-academy" class="h5 mb-3">Andamento dell'academy</h2>
+
+    @if (adminErrore()) {
+      <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+        {{ adminErrore() }}
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="caricaAcademy()">Riprova</button>
+      </div>
+    } @else if (adminLoading()) {
+      <p class="text-body-secondary">Caricamento…</p>
+    } @else {
+      <div class="numeri">
+        <a class="numero" routerLink="/admin" [queryParams]="{ sezione: 'catalogo' }">
+          <div class="stat-valore">{{ adminRiepilogo().corsiAttivi }}</div>
+          Corsi attivi
+          @if (adminRiepilogo().corsiDisattivati > 0) { (+ {{ adminRiepilogo().corsiDisattivati }} disattivati) }
+        </a>
+        <a class="numero" routerLink="/admin" [queryParams]="{ sezione: 'assegnazioni' }">
+          <div class="stat-valore">{{ adminRiepilogo().assegnazioni }}</div>
+          Assegnazioni
+        </a>
+        <a class="numero" routerLink="/admin" [queryParams]="{ sezione: 'assegnazioni', stato: 'Scaduto' }">
+          <div class="stat-valore" [class.text-danger]="adminRiepilogo().perStato.Scaduto > 0">{{ adminRiepilogo().perStato.Scaduto }}</div>
+          Scadute
+        </a>
+        <a class="numero" routerLink="/admin" [queryParams]="{ sezione: 'assegnazioni' }">
+          <div class="stat-valore">{{ adminRiepilogo().inScadenza }}</div>
+          In scadenza entro {{ giorniInScadenza }} giorni
+        </a>
+        <a class="numero" routerLink="/admin" [queryParams]="{ sezione: 'statistiche' }">
+          <div class="stat-valore">{{ adminRiepilogo().percentuale }}%</div>
+          Completamento
+        </a>
+      </div>
+
+      @if (adminRiepilogo().assegnazioni > 0) {
+        <div class="d-flex flex-wrap column-gap-4 mt-2">
+          @for (s of stati; track s.value) {
+            <a class="stato" routerLink="/admin" [queryParams]="{ sezione: 'assegnazioni', stato: s.value }">
+              <span class="badge" [class]="classeStato(s.value)">{{ adminRiepilogo().perStato[s.value] }}</span>
+              {{ s.label }}
+            </a>
+          }
         </div>
-      </a>
-    </div>
-    <div class="col-sm-6 col-lg-3">
-      <a class="card h-100 text-decoration-none azione" routerLink="/corsi" [queryParams]="{ vista: 'completati' }">
-        <div class="card-body">
-          <div class="fw-semibold">Corsi completati</div>
-          <div class="small text-body-secondary">Lo storico della tua formazione</div>
+      }
+
+      @if (assegnazioniScadute().length > 0) {
+        <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mt-5 mb-2">
+          <h2 class="h5 mb-0">Da sollecitare</h2>
+          <a routerLink="/admin" [queryParams]="{ sezione: 'assegnazioni', stato: 'Scaduto' }">Tutte le assegnazioni scadute</a>
         </div>
-      </a>
-    </div>
-    <div class="col-sm-6 col-lg-3" *appIfAdmin>
-      <a class="card h-100 text-decoration-none azione azione-admin" routerLink="/admin" [queryParams]="{ sezione: 'catalogo' }">
-        <div class="card-body">
-          <div class="azione-tag">Area referente</div>
-          <div class="fw-semibold">Catalogo corsi</div>
-          <div class="small text-body-secondary">Crea, modifica e disattiva i corsi</div>
-        </div>
-      </a>
-    </div>
-    <div class="col-sm-6 col-lg-3" *appIfAdmin>
-      <a class="card h-100 text-decoration-none azione azione-admin" routerLink="/admin" [queryParams]="{ sezione: 'assegnazioni' }">
-        <div class="card-body">
-          <div class="azione-tag">Area referente</div>
-          <div class="fw-semibold">Assegnazioni</div>
-          <div class="small text-body-secondary">Assegna corsi ai dipendenti</div>
-        </div>
-      </a>
-    </div>
-  </nav>
+        <table class="table sollecitare">
+          <thead>
+            <tr>
+              <th scope="col">Dipendente</th>
+              <th scope="col">Corso</th>
+              <th scope="col" class="text-end">Ritardo</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of assegnazioniScadute(); track a.id) {
+              <tr>
+                <th scope="row">{{ a.dipendenteNome }} {{ a.dipendenteCognome }}</th>
+                <td>{{ a.corsoTitolo }}</td>
+                <td class="text-end text-nowrap text-danger">{{ ritardo(a.dataScadenza) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else if (adminRiepilogo().assegnazioni > 0) {
+        <p class="text-body-secondary mt-4 mb-0">Nessuna assegnazione scaduta.</p>
+      }
+    }
+  </section>
 
   <!-- i miei corsi -->
-  <section class="mb-5" aria-labelledby="titolo-miei-corsi">
+  <section aria-labelledby="titolo-miei-corsi">
     <div class="d-flex justify-content-between align-items-baseline mb-3">
       <h2 id="titolo-miei-corsi" class="h5 mb-0">La mia formazione</h2>
-      <a routerLink="/corsi" class="small">Vedi tutti</a>
+      <a routerLink="/corsi">I miei corsi</a>
     </div>
 
     @if (mieiErrore()) {
@@ -69,60 +99,42 @@
     } @else if (!mieiLoading() && mioRiepilogo().totale === 0) {
       <p class="text-body-secondary">Non hai corsi assegnati al momento.</p>
     } @else {
-      <div class="row g-3 mb-3">
-        <div class="col-6 col-lg-3">
-          <a class="card h-100 text-decoration-none stat" routerLink="/corsi" [queryParams]="{ vista: 'daCompletare' }">
-            <div class="card-body">
-              <div class="stat-valore">{{ mioRiepilogo().daCompletare }}</div>
-              <div class="small text-body-secondary">Da completare</div>
-              @if (mioRiepilogo().obbligatoriDaCompletare > 0) {
-                <div class="small text-warning-emphasis">di cui {{ mioRiepilogo().obbligatoriDaCompletare }} obbligatori</div>
-              }
-            </div>
-          </a>
-        </div>
-        <div class="col-6 col-lg-3">
-          <a class="card h-100 text-decoration-none stat" routerLink="/corsi" [queryParams]="{ vista: 'daCompletare' }">
-            <div class="card-body">
-              <div class="stat-valore" [class.text-warning-emphasis]="mioRiepilogo().inScadenza > 0">{{ mioRiepilogo().inScadenza }}</div>
-              <div class="small text-body-secondary">In scadenza entro {{ giorniInScadenza }} giorni</div>
-            </div>
-          </a>
-        </div>
-        <div class="col-6 col-lg-3">
-          <a class="card h-100 text-decoration-none stat" routerLink="/corsi" [queryParams]="{ vista: 'scaduti' }">
-            <div class="card-body">
-              <div class="stat-valore" [class.text-danger]="mioRiepilogo().scaduti > 0">{{ mioRiepilogo().scaduti }}</div>
-              <div class="small text-body-secondary">Scaduti</div>
-            </div>
-          </a>
-        </div>
-        <div class="col-6 col-lg-3">
-          <a class="card h-100 text-decoration-none stat" routerLink="/corsi" [queryParams]="{ vista: 'completati' }">
-            <div class="card-body">
-              <div class="stat-valore text-success">{{ mioRiepilogo().completati }}</div>
-              <div class="small text-body-secondary">Completati</div>
-            </div>
-          </a>
-        </div>
+      <div class="numeri mb-4">
+        <a class="numero" routerLink="/corsi" [queryParams]="{ vista: 'daCompletare' }">
+          <div class="stat-valore">{{ mioRiepilogo().daCompletare }}</div>
+          Da completare
+          @if (mioRiepilogo().obbligatoriDaCompletare > 0) { ({{ mioRiepilogo().obbligatoriDaCompletare }} obbligatori) }
+        </a>
+        <a class="numero" routerLink="/corsi" [queryParams]="{ vista: 'daCompletare' }">
+          <div class="stat-valore">{{ mioRiepilogo().inScadenza }}</div>
+          In scadenza entro {{ giorniInScadenza }} giorni
+        </a>
+        <a class="numero" routerLink="/corsi" [queryParams]="{ vista: 'scaduti' }">
+          <div class="stat-valore" [class.text-danger]="mioRiepilogo().scaduti > 0">{{ mioRiepilogo().scaduti }}</div>
+          Scaduti
+        </a>
+        <a class="numero" routerLink="/corsi" [queryParams]="{ vista: 'completati' }">
+          <div class="stat-valore">{{ mioRiepilogo().completati }}</div>
+          Completati
+        </a>
       </div>
 
-      <div class="mb-4">
-        <div class="d-flex justify-content-between small mb-1">
+      <div class="mb-5">
+        <div class="d-flex justify-content-between mb-2">
           <span>Avanzamento</span>
           <span>{{ mioRiepilogo().completati }} di {{ mioRiepilogo().totale }} ({{ mioRiepilogo().percentuale }}%)</span>
         </div>
         <div class="progress" role="progressbar" aria-label="Corsi completati"
           [attr.aria-valuenow]="mioRiepilogo().percentuale" aria-valuemin="0" aria-valuemax="100">
-          <div class="progress-bar bg-success" [style.width.%]="mioRiepilogo().percentuale"></div>
+          <div class="progress-bar" [style.width.%]="mioRiepilogo().percentuale"></div>
         </div>
       </div>
 
       @if (prossimiCorsi().length > 0) {
-        <h3 class="h6">Prossimi corsi da completare</h3>
+        <h3 class="h5 mb-3">Prossimi corsi da completare</h3>
         <div class="list-group">
           @for (c of prossimiCorsi(); track c.id) {
-            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-2"
+            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-3"
               routerLink="/corsi" [queryParams]="{ id: c.id }">
               <div class="min-w-0">
                 <div class="fw-semibold text-truncate">{{ c.titolo }}</div>
@@ -135,99 +147,6 @@
             </a>
           }
         </div>
-      }
-    }
-  </section>
-
-  <!-- riepilogo academy: solo per il referente -->
-  <section *appIfAdmin aria-labelledby="titolo-academy">
-    <div class="d-flex justify-content-between align-items-baseline mb-3">
-      <h2 id="titolo-academy" class="h5 mb-0">Andamento dell'academy</h2>
-      <a routerLink="/admin" class="small">Area referente academy</a>
-    </div>
-
-    @if (adminErrore()) {
-      <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
-        {{ adminErrore() }}
-        <button type="button" class="btn btn-sm btn-outline-danger" (click)="caricaAcademy()">Riprova</button>
-      </div>
-    } @else if (adminLoading()) {
-      <p class="text-body-secondary">Caricamento…</p>
-    } @else {
-      <div class="row g-3 mb-3">
-        <div class="col-6 col-lg-3">
-          <a class="card h-100 text-decoration-none stat" routerLink="/admin" [queryParams]="{ sezione: 'catalogo' }">
-            <div class="card-body">
-              <div class="stat-valore">{{ adminRiepilogo().corsiAttivi }}</div>
-              <div class="small text-body-secondary">Corsi attivi</div>
-              @if (adminRiepilogo().corsiDisattivati > 0) {
-                <div class="small text-body-secondary">+ {{ adminRiepilogo().corsiDisattivati }} disattivati</div>
-              }
-            </div>
-          </a>
-        </div>
-        <div class="col-6 col-lg-3">
-          <a class="card h-100 text-decoration-none stat" routerLink="/admin" [queryParams]="{ sezione: 'assegnazioni' }">
-            <div class="card-body">
-              <div class="stat-valore">{{ adminRiepilogo().assegnazioni }}</div>
-              <div class="small text-body-secondary">Assegnazioni totali</div>
-            </div>
-          </a>
-        </div>
-        <div class="col-6 col-lg-3">
-          <a class="card h-100 text-decoration-none stat" routerLink="/admin"
-            [queryParams]="{ sezione: 'assegnazioni', stato: 'Scaduto' }">
-            <div class="card-body">
-              <div class="stat-valore" [class.text-danger]="adminRiepilogo().perStato.Scaduto > 0">{{ adminRiepilogo().perStato.Scaduto }}</div>
-              <div class="small text-body-secondary">Assegnazioni scadute</div>
-            </div>
-          </a>
-        </div>
-        <div class="col-6 col-lg-3">
-          <a class="card h-100 text-decoration-none stat" routerLink="/admin" [queryParams]="{ sezione: 'assegnazioni' }">
-            <div class="card-body">
-              <div class="stat-valore" [class.text-warning-emphasis]="adminRiepilogo().inScadenza > 0">{{ adminRiepilogo().inScadenza }}</div>
-              <div class="small text-body-secondary">In scadenza entro {{ giorniInScadenza }} giorni</div>
-            </div>
-          </a>
-        </div>
-      </div>
-
-      @if (adminRiepilogo().assegnazioni > 0) {
-        <div class="mb-2 d-flex justify-content-between small">
-          <span>Completamento complessivo</span>
-          <span>{{ adminRiepilogo().perStato.Completato }} di {{ adminRiepilogo().assegnazioni }} ({{ adminRiepilogo().percentuale }}%)</span>
-        </div>
-        <div class="progress mb-2" role="progressbar" aria-label="Assegnazioni completate"
-          [attr.aria-valuenow]="adminRiepilogo().percentuale" aria-valuemin="0" aria-valuemax="100">
-          <div class="progress-bar bg-success" [style.width.%]="adminRiepilogo().percentuale"></div>
-        </div>
-        <div class="d-flex flex-wrap gap-3 small mb-4">
-          @for (s of stati; track s.value) {
-            <a class="text-decoration-none" routerLink="/admin" [queryParams]="{ sezione: 'assegnazioni', stato: s.value }">
-              <span class="badge" [class]="classeStato(s.value)">{{ adminRiepilogo().perStato[s.value] }}</span>
-              <span class="text-body">{{ s.label }}</span>
-            </a>
-          }
-        </div>
-      }
-
-      @if (assegnazioniScadute().length > 0) {
-        <h3 class="h6">Assegnazioni scadute da sollecitare</h3>
-        <div class="list-group">
-          @for (a of assegnazioniScadute(); track a.id) {
-            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-2"
-              routerLink="/admin" [queryParams]="{ sezione: 'assegnazioni', stato: 'Scaduto' }">
-              <div class="min-w-0">
-                <div class="fw-semibold text-truncate">{{ a.dipendenteNome }} {{ a.dipendenteCognome }}</div>
-                <div class="small text-body-secondary text-truncate">{{ a.corsoTitolo }}</div>
-              </div>
-              <span class="small text-danger flex-shrink-0">{{ tempoRimasto(a.dataScadenza) }}</span>
-            </a>
-          }
-        </div>
-      } @else if (adminRiepilogo().assegnazioni > 0) {
-        <p class="text-body-secondary small">Nessuna assegnazione scaduta.</p>
       }
     }
   </section>

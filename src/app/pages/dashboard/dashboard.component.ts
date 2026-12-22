@@ -131,6 +131,28 @@ export class DashboardComponent implements OnInit {
 
   // --- helper per il template ---
 
+  /** Frase sotto il saluto: per il referente conta prima ciò che è da sollecitare. */
+  sintesi(): string {
+    if (this.mieiLoading() || this.adminLoading()) return 'Stiamo caricando i dati…';
+
+    const daSollecitare = this.adminRiepilogo().perStato.Scaduto;
+    if (daSollecitare > 0) {
+      return daSollecitare === 1 ? 'C\'è 1 assegnazione scaduta da sollecitare.' : `Ci sono ${daSollecitare} assegnazioni scadute da sollecitare.`;
+    }
+    const { scaduti, daCompletare, totale } = this.mioRiepilogo();
+    if (scaduti > 0) return `Hai ${scaduti} ${scaduti === 1 ? 'corso scaduto' : 'corsi scaduti'} da completare.`;
+    if (daCompletare > 0) return `Hai ${daCompletare} ${daCompletare === 1 ? 'corso' : 'corsi'} da completare.`;
+    if (totale > 0) return 'Hai completato tutti i corsi assegnati. Ottimo lavoro!';
+    return 'Nessuna scadenza da seguire.';
+  }
+
+  /** Giorni di ritardo di un'assegnazione scaduta. */
+  ritardo(dataScadenza: string | null): string {
+    if (!dataScadenza) return '—';
+    const giorni = -giorniA(dataScadenza);
+    return `${giorni} ${giorni === 1 ? 'giorno' : 'giorni'}`;
+  }
+
   saluto() {
     const ora = new Date().getHours();
     return ora < 13 ? 'Buongiorno' : ora < 18 ? 'Buon pomeriggio' : 'Buonasera';

@@ -123,9 +123,9 @@ src/app/
 ├── app.config.ts            # provider globali: router, HttpClient + interceptor, caricamento utente all'avvio
 ├── app.routes.ts            # rotte; tutte protette da authGuard tranne home, login e register
 ├── components/
-│   ├── navbar/              # menu principale (le voci dipendono dal ruolo)
+│   ├── navbar/              # menu laterale (le voci dipendono dal ruolo), barra in alto per gli ospiti
 │   ├── notifiche/           # messaggi di conferma dopo le operazioni riuscite
-│   └── user-menu/           # avatar, nome, ruolo e logout
+│   └── user-menu/           # nome, email e logout
 ├── pages/
 │   ├── home/                # pagina iniziale pubblica (chi ha già fatto l'accesso va alla dashboard)
 │   ├── login/  register/    # accesso e registrazione

@@ -1,5 +1,5 @@
 <!-- filtri -->
-<div class="row g-2 align-items-end mb-3">
+<div class="row g-2 align-items-end mb-4">
   <div class="col-sm-6 col-lg-2">
     <label class="form-label small mb-1" for="stat-periodo">Periodo</label>
     <select id="stat-periodo" class="form-select form-select-sm"
@@ -71,33 +71,23 @@
 } @else {
 <!-- totali del periodo filtrato (mentre arrivano i dati dei nuovi filtri restano quelli precedenti, attenuati) -->
 <div class="contenuto" [class.in-aggiornamento]="loading()" [attr.aria-busy]="loading()">
-<div class="row g-3 mb-4">
-  <div class="col-6 col-lg-3">
-    <div class="card h-100"><div class="card-body">
-      <div class="stat-valore">{{ s.totale.numeroAssegnazioni }}</div>
-      <div class="small text-body-secondary">Corsi assegnati</div>
-    </div></div>
+<div class="numeri mb-4">
+  <div class="numero">
+    <div class="stat-valore">{{ s.totale.numeroAssegnazioni }}</div>
+    Corsi assegnati
   </div>
-  <div class="col-6 col-lg-3">
-    <div class="card h-100"><div class="card-body">
-      <div class="stat-valore text-success">{{ s.totale.numeroCompletamenti }}</div>
-      <div class="small text-body-secondary">Corsi completati</div>
-    </div></div>
+  <div class="numero">
+    <div class="stat-valore">{{ s.totale.numeroCompletamenti }}</div>
+    Corsi completati
   </div>
-  <div class="col-6 col-lg-3">
-    <div class="card h-100"><div class="card-body">
-      <div class="stat-valore">{{ s.totale.percentualeCompletamento === null ? '—' : (s.totale.percentualeCompletamento | number:'1.0-2') + '%' }}</div>
-      <div class="small text-body-secondary">Percentuale di completamento</div>
-    </div></div>
+  <div class="numero">
+    <div class="stat-valore">{{ s.totale.percentualeCompletamento === null ? '—' : (s.totale.percentualeCompletamento | number:'1.0-2') + '%' }}</div>
+    Percentuale di completamento
   </div>
-  <div class="col-6 col-lg-3">
-    <div class="card h-100"><div class="card-body">
-      <div class="stat-valore" [class.text-danger]="s.totale.numeroScaduti > 0">{{ s.totale.numeroScaduti }}</div>
-      <div class="small text-body-secondary">
-        Scaduti
-        @if (!dipendenteScelto()) { · {{ s.totale.numeroDipendenti }} dipendenti coinvolti }
-      </div>
-    </div></div>
+  <div class="numero">
+    <div class="stat-valore" [class.text-danger]="s.totale.numeroScaduti > 0">{{ s.totale.numeroScaduti }}</div>
+    Scaduti
+    @if (!dipendenteScelto()) { · {{ s.totale.numeroDipendenti }} dipendenti coinvolti }
   </div>
 </div>
 
@@ -122,7 +112,7 @@
     <div class="d-flex align-items-center gap-2">
       <div class="progress barra" role="progressbar" [attr.aria-valuenow]="valore" aria-valuemin="0" aria-valuemax="100"
         [attr.aria-label]="'Completamento ' + (valore | number:'1.0-2') + '%'">
-        <div class="progress-bar bg-success" [style.width.%]="valore"></div>
+        <div class="progress-bar" [style.width.%]="valore"></div>
       </div>
       <span class="perc">{{ valore | number:'1.0-2' }}%</span>
     </div>

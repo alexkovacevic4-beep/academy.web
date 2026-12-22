@@ -1,15 +1,3 @@
-<li class="nav-item" ngbDropdown display="dynamic" placement="bottom-end">
-  <a class="nav-link p-0 d-flex align-items-center gap-2" tabindex="0" ngbDropdownToggle role="button">
-    <span class="user-menu-avatar" aria-hidden="true">{{ initials() }}</span>
-    {{ fullName() }}
-  </a>
-  <div ngbDropdownMenu class="dropdown-menu">
-    <h6 class="dropdown-header">
-      {{ user().email }}
-      @if (user().ruolo === 'Admin') {
-        <span class="badge text-bg-secondary ms-1">Admin</span>
-      }
-    </h6>
-    <a ngbDropdownItem class="logout-item" (click)="logout()">Logout</a>
-  </div>
-</li>
+<div class="nome">{{ fullName() }}</div>
+<div class="email" [title]="user().email">{{ user().email }}</div>
+<button type="button" class="btn btn-link esci" (click)="logout()">Logout</button>
